@@ -90,7 +90,7 @@ async function attacca(file,i){
   mandaFoto(i,io);return{video,salvata};
 }
 async function mandaFoto(i,n){const o=foto[i]&&foto[i][n];if(!o)return;const altri=delle(i).filter(d=>d.n!=n).length;
-  if(o.b&&altri>=4)return; // al gruppo bastano quattro foto per quest, le altre restano su chi le ha fatte
+  if(o.b&&altri>=8)return; // al gruppo arrivano fino a otto foto per quest, le altre restano su chi le ha fatte
   const corpo=o.b?new Uint8Array(await o.b.arrayBuffer()):new Uint8Array();linee.forEach(l=>l.pubblica('foto-'+i+'-'+n,{t:o.t,x:o.x},259200,corpo))}
 function riceviFoto(k,d,corpo){
   const m=k.match(/^foto-(\d+)-(\d+)$/);if(!m||!Number.isFinite(d.t)||+m[1]>400||+m[2]>=st.n.length)return;const i=+m[1],n=+m[2],c=foto[i]&&foto[i][n];

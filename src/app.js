@@ -54,7 +54,7 @@ const V={
  crea:()=>{const d=mem.get('bozza')||{};return`<h2>Crea la stanza</h2><p>Lo fa una persona sola, poi manda l’invito agli altri.</p>
   <label for="nomi">Nomi, uno per riga</label><textarea id="nomi" rows="9" placeholder="Marco&#10;Giulia&#10;Ale">${esc(d.nomi||'')}</textarea><p class="nota" id="conta"></p>
   <div class="campi"><div><label for="inizio">Inizio</label><input type="datetime-local" id="inizio" value="${esc(d.inizio||'2026-12-31T21:00')}"></div><div><label for="fine">Fine</label><input type="datetime-local" id="fine" value="${esc(d.fine||'2027-01-01T03:00')}"></div></div>
-  <label for="ritmo">Ritmo</label><select id="ritmo">${[['calmo','Tranquillo: una quest ogni 18-30 minuti'],['normale','Normale: una ogni 11-19 minuti'],['caos','Caos: una ogni 6-11 minuti']].map(([v,l])=>`<option value="${v}"${v==(d.ritmo||'normale')?' selected':''}>${l}</option>`).join('')}</select>
+  <label for="ritmo">Ritmo</label><select id="ritmo">${[['album','Una ogni 30-40 minuti, con 30 minuti per farla'],['veloce','Più fitte: una ogni 15-20 minuti, con 15 per farla']].map(([v,l])=>`<option value="${v}"${v==(d.ritmo||'album')?' selected':''}>${l}</option>`).join('')}</select>
   <p class="errore" role="alert">${esc(avviso)}</p><div class="pila"><button data-a="crea">Crea e ottieni l’invito</button><button class="due" data-a="vai" data-v="casa">Indietro</button></div>`},
  invito:()=>`<h2>Entra con l’invito</h2><p>Incolla qui il messaggio che ti hanno mandato.</p><label for="codice">Invito</label><textarea id="codice" rows="5"></textarea><p class="errore" role="alert">${esc(avviso)}</p><div class="pila"><button data-a="entra">Entra</button><button class="due" data-a="vai" data-v="casa">Indietro</button></div>`,
  manda:()=>`<h2>Manda l’invito a tutti</h2><p>${DENTRO?'Gli altri aprono questa stessa pagina, premono “Ho un invito” e incollano il codice.':'Basta aprire il link. Poi ognuno sceglie il proprio nome.'}</p><label for="inv">Invito</label><textarea id="inv" rows="6" readonly>${esc(invito())}</textarea>
@@ -147,7 +147,7 @@ const E={
   return`<div class="pila"><button data-a="nuovaQ">Scrivi una nuova quest</button>${viva?'<button class="due" data-a="saltaQ">Chiudi la quest in corso</button>':''}</div>
   ${c.length?`<h3>Le vostre</h3><div class="cat">${c.map(q=>riga(q.id)).join('')}</div>`:''}
   <h3>Già pronte (${t.length-(st.off||[]).length} su ${t.length} attive)</h3><label for="cerca">Cerca</label><input id="cerca" value="${esc(cerca)}" autocomplete="off"><div class="cat" id="cat">${t.map(riga).join('')}</div>
-  <p class="nota">Le quest scritte da voi hanno la precedenza sulle altre: escono appena c’è posto nella serata.</p>`}
+  <p class="nota">In una serata escono una decina di quest. Quelle scritte da voi hanno la precedenza e si alternano alle altre.</p>`}
 };
 T.edit=()=>`<p><button class="link" data-a="tab" data-t="stanza">Torna alla stanza</button></p><h2>Modifica</h2><div class="sez" role="group" aria-label="Cosa modificare">${[['persone','Persone'],['punti','Punti'],['quest','Quest']].map(([k,l])=>`<button aria-pressed="${sez==k}" data-a="modifica" data-e="${k}">${l}</button>`).join('')}</div>
   ${detto?`<div class="ok" role="status"><b>${esc(detto)}</b><span>${st.t?'':DENTRO?'Qui i telefoni non sono collegati: rimanda l’invito a tutti.':linee.some(l=>l.ok)?'Aggiornato su tutti i telefoni con la pagina aperta.':'Non sei collegato: parte da solo appena torna la rete.'}</span>${DENTRO&&!st.t?'<button data-a="copia">Copia il nuovo invito</button>':''}</div>`:''}${E[sez]()}`;
@@ -249,7 +249,7 @@ const A={
   apriStanza({id:nuovoId(),x:nuovaChiave(),n,s,e,r:$('#ritmo').value,t:0});mem.set('org.'+st.id,1);vista='manda';disegna(true)},
  entra(){const o=decodifica($('#codice').value);if(!o){$('.errore').textContent='Invito non valido: copialo di nuovo per intero.';return}apriStanza(o);vista='chi';disegna(true)},
  rientra(){const o=decodifica(mem.get('stanza'));if(!o){mem.del('stanza');return disegna(true)}apriStanza(o);const v=mem.get('io.'+st.id);if(v&&v.io>=0)gioca(v.io);else{vista='chi';disegna(true)}},
- prova(){const s=Date.now();apriStanza({id:nuovoId(),x:nuovaChiave(),n:['Tu','Giulia','Ale','Sara','Pippo','Marta','Tommi','Bea'],s,e:s+40*MIN,r:'normale',t:1});mem.set('org.'+st.id,1);gioca(0)},
+ prova(){const s=Date.now();apriStanza({id:nuovoId(),x:nuovaChiave(),n:['Tu','Giulia','Ale','Sara','Pippo','Marta','Tommi','Bea'],s,e:s+40*MIN,r:'album',t:1});mem.set('org.'+st.id,1);gioca(0)},
  chi(){vista='chi';disegna(true)},
  sono(d){gioca(+d.i)},
  esci(){avviso='';clearTimeout(tmC);linee.forEach(l=>l.chiudi());linee=[];st=null;io=-1;S=null;mem.del('stanza');if(location.hash)history.replaceState(null,'',location.pathname+location.search);vista='casa';disegna(true)},
@@ -280,13 +280,13 @@ const A={
   applica(x=>x.via.push(i),'rifai',`Fuori: ${st.n[i]}`);disegna(true)},
  rimettiP(d){applica(x=>x.via=x.via.filter(i=>i!=+d.i),'rifai',`Di nuovo in gioco: ${st.n[+d.i]}`);disegna(true)},
  pt(d){correggi(+d.i,+d.d)},
- nuovaQ(){form={t:'',k:'foto',x:'',d:4,p:3};detto='';disegna(true)},
+ nuovaQ(){form={t:'',k:'foto',x:'',d:30,p:3};detto='';disegna(true)},
  chiudiQ(){form=null;disegna(true)},
  modQ(d){const ref=/^c/.test(d.r)?d.r:+d.r,q=quest(st,ref);form={id:ref,t:q.t,k:q.k,x:q.x,d:q.d,p:q.p,w0:q.w&&q.w[0],w1:q.w&&q.w[1]};detto='';disegna(true)},
  ins(d){const a=$('#fx'),p=a.selectionStart;a.setRangeText(d.l,p,a.selectionEnd,'end');form.x=a.value;a.focus()},
  salvaQ(){const f=form,n=quanti(f.x),mai=['{A}','{B}','{C}','{D}'].slice(0,n).find(s=>!f.x.includes(s));
   const e=!f.t.trim()?'Manca il titolo.':!f.x.trim()?'Scrivi cosa bisogna fare.':f.k=='scelti'&&!n?'Per questo tipo inserisci almeno un giocatore estratto nel testo.':mai?`Hai saltato il ${'ABCD'.indexOf(mai[1])+1}° giocatore: usali in ordine.`:f.k=='impostore'&&!(f.w0&&f.w1)?'Servono tutte e due le parole.':'';if(e){$('#ef').textContent=e;return}
-  const id='c'+Date.now().toString(36),q=pulisciQuest({id,k:f.k,t:f.t.trim(),x:f.x.trim(),d:f.d||4,p:f.p===''?0:f.p,w:[f.w0,f.w1]});
+  const id='c'+Date.now().toString(36),q=pulisciQuest({id,k:f.k,t:f.t.trim(),x:f.x.trim(),d:f.d||30,p:f.p===''?0:f.p,w:[f.w0,f.w1]});
   applica(x=>{if(typeof f.id=='number')x.off.push(f.id);else if(f.id)x.cq.find(c=>c.id==f.id).via=1;x.cq.push(q)},'rifai',f.id!=null?`Modificata: ${q.t}`:`Aggiunta: ${q.t}`);form=null;disegna(true)},
  togliQ(d){const v=/^c/.test(d.r),t=quest(st,v?d.r:+d.r).t;applica(x=>{if(v)x.cq.find(c=>c.id==d.r).via=1;else x.off.push(+d.r)},'rifai',`Tolta: ${t}`);disegna(true)},
  rimettiQ(d){applica(x=>x.off=x.off.filter(i=>i!=+d.r),'rifai',`Rimessa: ${quest(st,+d.r).t}`);disegna(true)},

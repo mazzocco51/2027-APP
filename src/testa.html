@@ -32,8 +32,8 @@ label{display:block;font-weight:700;margin:16px 0 6px}textarea,input:not([type=c
 .maglia:first-child{margin:-20px calc(50% - 50vw) 0}
 .bollo{display:block;width:100%;aspect-ratio:400/520;transform:rotate(var(--r,0deg))}
 .testata{font:400 15px/1.2 Anton,Impact,sans-serif;margin:0 0 10px;color:var(--ink)}
-.pagina,.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.slot{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;aspect-ratio:3/3.95;background:#e6e5e9;border-radius:12px;color:#77767e}button.slot{cursor:pointer}.slot .bollo{width:120%;max-width:none;margin:-10%}.slot p{margin:0;padding:6px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}.slot p b{display:block;font:400 44px/1.05 Anton,Impact,sans-serif;color:#a5a4ad}
+.pagina,.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.slot{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;min-width:0;height:0;padding-bottom:131.7%;background:#e6e5e9;border-radius:12px;color:#77767e}button.slot{cursor:pointer}.slot .bollo{position:absolute;left:-10%;top:50%;width:120%;max-width:none;transform:translateY(-50%) rotate(var(--r,0deg))}.slot p{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;margin:0;padding:6px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}.slot p b{display:block;font:400 44px/1.05 Anton,Impact,sans-serif;color:#a5a4ad}
 .quante{position:absolute;right:2px;top:2px;background:var(--rosso);color:#fff;font:400 16px/24px Anton,Impact,sans-serif;min-width:24px;height:24px;text-align:center}
 .libro{background:#f7f6f3;color:var(--ink);border-left:14px solid var(--verde);padding:14px 14px 6px;margin:-34px 0 0 10px;transform:rotate(-1.6deg);position:relative;box-shadow:0 5px 0 #0003}
 .testa{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px;align-items:center;margin:-22px 0 -8px -22px}.testa .smo{font-size:19px;line-height:1.25;font-weight:700;margin:12px 0 0}

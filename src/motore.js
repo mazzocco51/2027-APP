@@ -1,6 +1,6 @@
 /* ===== MOTORE: dallo stesso invito ogni telefono ricava le stesse quest ===== */
 const MIN = 60000;
-const RITMI = {calmo:[18,30],normale:[11,19],caos:[6,11]};
+const RITMI = {album:[30,40,30],veloce:[15,20,15]}; // ogni quanto esce una quest (da, a) e quanto dura al massimo, in minuti
 const RUOLI = ['animali','impostore','numeri','talpa','squadre'];
 const MINIMO = {squadre:4,animali:4,impostore:4,numeri:4,talpa:5};
 function rng(s){ // generatore pseudo-casuale con seme testuale
@@ -14,6 +14,7 @@ function mezzanotte(st){ // prima mezzanotte dentro la serata, se c'è
   if(st.t)return 0;
   const d=new Date(st.s);d.setHours(24,0,0,0);return d.getTime()<st.e?d.getTime():0;
 }
+const APERTURA=QUEST.findIndex(q=>q.nu==52); // si comincia con la foto di classe, da rifare uguale a fine serata
 const attivi=(n,via)=>[...Array(n).keys()].filter(i=>!(via||[]).includes(i));
 const quest=(st,ref)=>ref=='b'?BOSS:ref=='p'?PRIMA:typeof ref=='number'?QUEST[ref]:(st.cq||[]).find(q=>q.id==ref);
 /* Numero del francobollo: fisso per le quest pronte, il primo libero per quelle scritte da voi */
@@ -33,11 +34,12 @@ function genera(st,prima,adesso,ri,ros,subito){
   let coda=mescola(tutti,r).sort((a,b)=>(conta[a]||0)-(conta[b]||0)),sacco=mescola(catalogo(st),r).filter(x=>!uscite.has(x));
   const q_=ref=>quest(st,ref),ultimi=()=>out.slice(-2).map(z=>z.q.k).filter(k=>k!='foto'); // le foto possono susseguirsi
   let regolaFino=Math.max(0,...out.filter(z=>z.q.k=='regola').map(z=>z.end+10*MIN));
+  const [a,b,dur]=st.t?[.75,1,.6]:RITMI[st.r]||RITMI.album,mz=mezzanotte(st),fine_=mz-35*MIN; // il finale parte 35 minuti prima di mezzanotte
   const estrai=n=>{const w=[];while(w.length<n){if(!coda.length)coda=mescola(tutti,r);
     const k=coda.findIndex(x=>!w.includes(x));if(k<0){coda=mescola(tutti,r);continue}w.push(coda.splice(k,1)[0])}return w};
   const metti=(ref,t)=>{
-    const q=q_(ref),n=q.n||0,w=estrai(Math.min(n+(n?1:0),tutti.length)),d=st.t?0.6:q.d,i=out.length;
-    out.push({i,ref,q,t,end:t+d*MIN,chi:w.slice(0,n),riserva:w[n],ri,ord:ordine(st,i,ros)});if(q.k=='regola')regolaFino=t+d*MIN+10*MIN;
+    const q=q_(ref),n=q.n||0,w=estrai(Math.min(n+(n?1:0),tutti.length)),d=st.t?0.6:Math.min(q.d,dur),i=out.length;
+    out.push({i,ref,q,t,end:ref=='b'?Math.min(t+d*MIN,mz-5*MIN):t+d*MIN,chi:w.slice(0,n),riserva:w[n],ri,ord:ordine(st,i,ros)});if(q.k=='regola')regolaFino=t+d*MIN+10*MIN;
   };
   const pesca=(t,k)=>{
     const ok=x=>{const q=q_(x);return(q.n||0)<=tutti.length&&(MINIMO[q.k]||0)<=tutti.length&&(q.k!='regola'||t>regolaFino)};
@@ -47,18 +49,23 @@ function genera(st,prima,adesso,ri,ros,subito){
       const j=sacco.findIndex(f);if(j>=0)return sacco.splice(j,1)[0]}};
     const x=giro();if(x!==undefined)return x;sacco=mescola(catalogo(st),r);return giro();
   };
-  const [a,b]=st.t?[.75,1]:RITMI[st.r]||RITMI.normale,mz=mezzanotte(st);
-  const passo=()=>{const u=out[out.length-1];return Math.max(u.t+(a+r()*(b-a))*MIN,u.q.k=='regola'?0:u.end+(st.t?.1:2)*MIN)};
+  let fatto=!mz||out.some(z=>z.ref=='p'||z.ref=='b')||adesso>mz+10*MIN;
+  const boss=()=>out.some(z=>z.ref=='b');
+  const passo=()=>{ // distanza dalla quest precedente; prima di mezzanotte le distanze si aggiustano per arrivare giuste al finale
+    const u=out[out.length-1];let g=(a+r()*(b-a))*MIN;
+    if(!fatto&&fine_>u.t){const D=(fine_-u.t)/MIN,n0=Math.ceil(D/b-1e-9),n1=Math.floor(D/a+1e-9);
+      if(n0<=n1){const n=n0+Math.floor(r()*(n1-n0+1)),lo=Math.max(a,D-(n-1)*b),hi=Math.min(b,D-(n-1)*a);g=(lo+r()*(hi-lo))*MIN}else g=D/Math.max(1,n1)*MIN}
+    return Math.max(u.t+g,u.q.k=='regola'?0:u.end)};
   if(subito!=null)metti(subito,adesso+1500);
   let t=out.length?Math.max(adesso+(st.t?.1:1)*MIN,passo()):Math.max(st.s+(st.t?.1:4)*MIN,adesso),k=out.length;
-  let fatto=!mz||out.some(z=>z.ref=='p')||adesso>mz+12*MIN;
-  while(t<st.e-(st.t?0:5*MIN)&&k<200){
-    if(!fatto&&t>mz-32*MIN){ // finale fisso attorno a mezzanotte
-      const u=out[out.length-1];
-      if(mz-20*MIN>=Math.max(st.s,adesso)&&!(u&&u.end>mz-20*MIN&&u.q.k!='regola')&&!out.some(z=>z.ref=='b'))metti('b',mz-20*MIN);
-      fatto=true;t=Math.max(mz+12*MIN,u&&u.q.k!='regola'?u.end+MIN:0);if(t>=st.e)break;metti('p',t);
+  if(mz&&boss()&&!out.some(z=>z.ref=='p')&&adesso<=mz+10*MIN&&mz+10*MIN<st.e-dur*MIN){t=Math.max(mz+10*MIN,out[out.length-1].end);metti('p',t);t=passo();k++}
+  while(t<=st.e-dur*MIN&&k<200){
+    if(!fatto&&t+dur*MIN>fine_+1000){ // finale fisso attorno a mezzanotte
+      const u=out[out.length-1],libero=Math.max(st.s,adesso,u&&u.q.k!='regola'?u.end:0);
+      if(fine_+15*MIN>=libero)metti('b',Math.max(fine_,libero));
+      fatto=true;t=Math.max(mz+10*MIN,out.length&&out[out.length-1].q.k!='regola'?out[out.length-1].end:0);if(t>st.e-dur*MIN)break;metti('p',t);
     }else{
-      const j=k==0&&tutti.length>=4?sacco.findIndex(x=>q_(x).k=='animali'):-1,x=j>=0?sacco.splice(j,1)[0]:pesca(t,k);
+      const j=k==0?sacco.findIndex(x=>x===APERTURA):-1,x=j>=0?sacco.splice(j,1)[0]:pesca(t,k);
       if(x===undefined)break;metti(x,t);
     }
     t=passo();k++;
@@ -109,7 +116,7 @@ const TIPI_VOSTRI=['scelti','gara','squadre','voto','tutti','foto','regola','num
 const num=(x,a,b,d)=>Number.isFinite(+x)?Math.min(b,Math.max(a,Math.round(+x))):d;
 const quanti=x=>['{D}','{C}','{B}','{A}'].reduce((n,s,i)=>n||(x.includes(s)?4-i:0),0);
 function pulisciQuest(q){
-  const x=String(q.x||'').slice(0,500),k=TIPI_VOSTRI.includes(q.k)?q.k:'tutti',o={id:/^c[a-z0-9]{1,12}$/.test(q.id)?q.id:'c0',k,t:String(q.t||'').slice(0,60),x,d:num(q.d,1,30,4),p:num(q.p,0,20,2),n:quanti(x)};
+  const x=String(q.x||'').slice(0,500),k=TIPI_VOSTRI.includes(q.k)?q.k:'tutti',o={id:/^c[a-z0-9]{1,12}$/.test(q.id)?q.id:'c0',k,t:String(q.t||'').slice(0,60),x,d:num(q.d,1,30,30),p:num(q.p,0,20,2),n:quanti(x)};
   if(k=='impostore')o.w=[0,1].map(i=>String((q.w||[])[i]||'?').slice(0,40));
   if(q.via)o.via=1;return o;
 }
@@ -118,7 +125,7 @@ function normalizza(o){
     if(!/^[a-z0-9]{6,16}$/.test(o.id)||!Array.isArray(o.n)||o.n.length<2||o.n.length>80||!(o.s<o.e)||o.e-o.s>24*60*MIN)return null;
     const N=o.n.length,ix=l=>[...new Set(Array.isArray(l)?l:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<N);
     if(!/^[\w-]{22}$/.test(o.x))return null; // chiave segreta dell'album, viaggia solo nell'invito
-    const st={id:o.id,x:o.x,n:o.n.map(x=>String(x).slice(0,24)),s:+o.s,e:+o.e,r:RITMI[o.r]?o.r:'normale',t:o.t?1:0};
+    const st={id:o.id,x:o.x,n:o.n.map(x=>String(x).slice(0,24)),s:+o.s,e:+o.e,r:RITMI[o.r]?o.r:'album',t:o.t?1:0};
     if(!(o.v>0))return st;
     st.v=+o.v;if(o.k>0)st.k=+o.k;st.via=ix(o.via);st.ag={};
     for(const i in o.ag||{})if(+i>=0&&+i<N&&Number.isFinite(+o.ag[i]))st.ag[+i]=num(o.ag[i],-9999,9999,0);

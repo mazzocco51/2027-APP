@@ -32,7 +32,7 @@ async def main():
     await h.screenshot(path=OUT+'/e3.png')
     # festa iniziata
     await vai(T(2026,12,31,21,4,3),*P);print('quest 1:',[await x.inner_text('article h2') for x in P[1:]], '| organizzatore resta in:',await h.evaluate('document.body.dataset.s'))
-    await g.click('text=Ci siamo trovati');await su(*P)
+    await g.click('text=Fatta >> nth=0');await su(*P)
     await h.click('.sez >> text=Punti');await su(h);print('Giulia in editor:',await h.input_value('#pt1'));await h.locator('li:has(#pt1) button >> nth=1').click();await h.fill('#pt4','9');await h.press('#pt4','Tab');await su(*P);await h.screenshot(path=OUT+'/e4.png')
     print('Giulia vede',await g.inner_text('#punti'));await g.click('nav >> text=Classifica');await su(g);print('classifica di Giulia:',(await g.inner_text('.cl')).replace('\n',' | '))
     # lancio della quest nuova

@@ -13,13 +13,14 @@ async function pagineAlbum(dopo){ // consegna una tela alla volta, per non riemp
     x.fillStyle='#fff';x.font='600 34px Bitter';x.fillText(`${L.length} ${L.length==1?'francobollo':'francobolli'}, ${nf} foto. C’erano:`,96,1500);x.font='500 32px Bitter';acapo(x,nomi.join(', ')+'.',PW-190).slice(0,4).forEach((r,i)=>x.fillText(r,96,1550+i*44));await dopo(c) }
   for(let p=0;p<L.length;p+=9){const[c,x]=foglio(),G=L.slice(p,p+9);x.font='64px Anton';x.fillText(p?'I francobolli, seguito':'I francobolli',84,130);
     for(let j=0;j<9;j++){const X=74+(j%3)*378,Y=175+Math.floor(j/3)*505;x.fillStyle='#e6e5e9';x.beginPath();x.roundRect(X,Y,362,488,26);x.fill();if(G[j])posa(x,await bolloDi(G[j].z,G[j].F[0],1.25),X+181,Y+244,540,storto(G[j].z.i))}await dopo(c)}
-  for(let p=0;p<L.length;p+=2){const[c,x]=foglio();
-    for(let j=0;j<2&&L[p+j];j++){const{z,F}=L[p+j],Y=70+j*840,A=[];
-      x.fillStyle=ROSSO;x.font='34px Anton';x.fillText(`N. ${numero(st,z.ref)}, ore ${hhmm(F[0].t)}`,84,Y+34);x.fillStyle=NERO;x.font='62px Anton';x.fillText(z.q.t,84,Y+106,PW-160);
+  const B=[];for(const e of L){const u=B[B.length-1],alto=e.F.length>4;if(!alto&&u&&!u.pieno&&u.v.length<2)u.v.push(e);else B.push({v:[e],pieno:alto})}
+  for(const{v,pieno}of B){const[c,x]=foglio(),HB=pieno?1640:790;
+    for(let j=0;j<v.length;j++){const{z,F}=v[j],Y=70+j*840,A=[];
+      x.fillStyle=ROSSO;x.font='34px Anton';x.fillText(`N. ${numero(st,z.ref)}, ore ${hhmm(z.t)}`,84,Y+34);x.fillStyle=NERO;x.font='62px Anton';x.fillText(z.q.t,84,Y+106,PW-160);
       x.font='500 27px Bitter';const T=acapo(x,testo(z),PW-170).slice(0,3);T.forEach((r,i)=>x.fillText(r,84,Y+152+i*37));
-      for(const o of F.slice(0,4)){const m=await immagine(o.g||o.b).catch(()=>null);if(m)A.push([m,o])}
-      const y0=Y+175+T.length*37,W=PW-168,tot=A.reduce((a,[m])=>a+m.width/m.height,0),alt=Math.min(790-(y0-Y)-46,(W-(A.length-1)*18)/tot);let X=84;
-      x.font='600 24px Bitter';for(const[m,o]of A){const w=alt*m.width/m.height;x.drawImage(m,X,y0,w,alt);x.fillStyle=NERO;x.fillText('di '+(st.n[o.n]||'?'),X,y0+alt+32,w);X+=w+18}
+      for(const o of F.slice(0,8)){const m=await immagine(o.g||o.b).catch(()=>null);if(m)A.push([m,o])}
+      const nr=A.length>6?3:A.length>4?2:1,righe=[...Array(nr)].map((_,q)=>A.slice(Math.round(q*A.length/nr),Math.round((q+1)*A.length/nr))),W=PW-168;let y=Y+175+T.length*37;const spazio=(HB-(y-Y))/righe.length-52;
+      x.font='600 24px Bitter';for(const g of righe){const alt=Math.min(spazio,(W-(g.length-1)*18)/g.reduce((a,[m])=>a+m.width/m.height,0));let X=84;for(const[m,o]of g){const w=alt*m.width/m.height;x.drawImage(m,X,y,w,alt);x.fillStyle=NERO;x.fillText('di '+(st.n[o.n]||'?'),X,y+alt+32,w);X+=w+18}y+=alt+56}
     }await dopo(c)}
   { const C=classifica();if(C.length>1){const[c,x]=foglio();x.font='64px Anton';x.fillText('Com’è finita',84,130);const h=Math.min(96,1500/C.length),max=Math.max(1,C[0].p);
     C.forEach((g,j)=>{const Y=180+j*h;x.fillStyle='#e6e5e9';x.fillRect(84,Y,PW-168,h-10);x.fillStyle=BOLLI[colore(g.i)];x.fillRect(84,Y,(PW-168)*Math.max(.02,g.p/max),h-10);x.fillStyle=NERO;x.font=`${h*.46}px Anton`;x.fillText(`${j+1}. ${g.n}`,106,Y+h*.62);x.textAlign='right';x.fillText(g.p,PW-106,Y+h*.62);x.textAlign='left'});await dopo(c)} }

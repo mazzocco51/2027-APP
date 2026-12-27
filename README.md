@@ -1,6 +1,6 @@
 # Botti
 
-Un album di Capodanno da riempire in gruppo. Ognuno apre la pagina sul proprio telefono e, a orari a sorpresa, la stessa quest esce su tutti: quasi sempre una foto o un video da fare insieme. Ogni foto diventa un francobollo numerato, con il timbro dell'ora. I nomi dei numeri vengono dalla smorfia napoletana.
+Un album di Capodanno da riempire in gruppo. Ognuno apre la pagina sul proprio telefono e, a orari a sorpresa, la stessa quest esce su tutti: quasi sempre una foto o un video da fare insieme. Ne esce una ogni 30-40 minuti e ci sono 30 minuti per farla. Ogni foto diventa un francobollo numerato, con il timbro dell'ora. I nomi dei numeri vengono dalla smorfia napoletana.
 
 ## Giocare
 

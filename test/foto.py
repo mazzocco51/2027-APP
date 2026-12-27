@@ -18,7 +18,7 @@ async def main():
     await h.click('text=Crea la stanza');await h.fill('#nomi','Marco\nGiulia\nAle\nSara\nPippo\nMarta');await h.click('text=Crea e ottieni');inv=await h.input_value('#inv');await h.click('text=Avanti');await h.click('button:text-is("Marco")')
     g=await tel(inv,T(2026,12,31,20,50));await g.locator('.nomi button',has_text='Giulia').click();await su(h,g);await h.screenshot(path=OUT+'/a_prima.png')
     prog=await h.evaluate("document.body.dataset.s");x=T(2026,12,31,21,4,2);k=0;primo=True;fatte=0
-    while fatte<9:
+    while fatte<6:
       for q in (h,g): await q.clock.set_fixed_time(x);await q.clock.run_for(600)
       if await h.evaluate("document.body.dataset.s=='quest'"):
         await h.wait_for_timeout(300);await h.screenshot(path=f'{OUT}/a_q{fatte}.png')
@@ -28,7 +28,7 @@ async def main():
           if fatte%2==0:
             await scatta(h,F[k%len(F)]);k+=1
           await su(h,g)
-        fatte+=1;primo=False;await g.click('nav >> text=Quest');await h.click('nav >> text=Quest');x+=datetime.timedelta(minutes=12)
+        fatte+=1;primo=False;await g.click('nav >> text=Quest');await h.click('nav >> text=Quest');x+=datetime.timedelta(minutes=31)
       else: x+=datetime.timedelta(seconds=40)
     while await h.evaluate("document.body.dataset.s=='quest'"):
       x+=datetime.timedelta(seconds=60)

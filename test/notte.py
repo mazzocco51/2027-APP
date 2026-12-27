@@ -32,12 +32,9 @@ async def main():
       for g in tels: await g.clock.run_for(600)
     await vai(T(2026,12,31,21,4,5));await h.wait_for_timeout(300)
     tit=[await g.inner_text('h2') for g in tels];print('stessa quest:',set(tit))
-    ru=[]
-    for g in tels:
-      await g.click('[data-a=mostra]');ru.append(await g.inner_text('.ruolo strong'))
-    print('ruoli:',ru);await h.screenshot(path=OUT+'/6quest.png')
+    await h.screenshot(path=OUT+'/6quest.png')
     for i,g in enumerate(tels):
-      await g.click('text=Ci siamo trovati' if i%3 else 'text=Mai trovati')
+      await g.click('text=Fatta >> nth=0' if i%3 else 'text=Fallita')
     await h.wait_for_timeout(500);await vai(T(2026,12,31,21,4,20));
     await h.click('nav >> text=Classifica');await h.wait_for_timeout(300);await h.clock.run_for(500);await h.screenshot(path=OUT+'/7class.png');print(await h.inner_text('main p'), await h.locator('.cl li').count())
     await h.click('nav >> text=Missione');await h.click('[data-a=mostra]');await h.screenshot(path=OUT+'/8mis.png')
