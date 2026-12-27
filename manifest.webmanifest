@@ -1,0 +1,30 @@
+{
+  "name": "Botti, l’album di Capodanno",
+  "short_name": "Botti",
+  "lang": "it",
+  "description": "Quest a sorpresa e un album di francobolli da riempire con le foto della serata.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c1121f",
+  "theme_color": "#c1121f",
+  "icons": [
+    {
+      "src": "icone/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icone/512-piena.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

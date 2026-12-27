@@ -42,7 +42,7 @@ async def main():
     await h.click('nav >> text=Classifica');await h.wait_for_timeout(300);await h.clock.run_for(500);await h.screenshot(path=OUT+'/7class.png');print(await h.inner_text('main p'), await h.locator('.cl li').count())
     await h.click('nav >> text=Missione');await h.click('[data-a=mostra]');await h.screenshot(path=OUT+'/8mis.png')
     await h.click('text=Riuscita >> nth=0');await h.screenshot(path=OUT+'/8b.png')
-    await h.click('nav >> text=Stanza');await h.screenshot(path=OUT+'/9stanza.png')
+    await h.click('nav >> text=Stanza');await h.screenshot(path=OUT+'/9stanza.png');await h.click('nav >> text=Quest')
     # tutta la notte: 20 telefoni, titolo uguale ovunque
     div=0;visti=[]
     x=T(2026,12,31,21,6)
@@ -64,10 +64,10 @@ async def main():
     p0=await h.inner_text('#punti');await h.reload();await h.wait_for_timeout(300);print('dopo ricarica',p0,'->',await h.inner_text('#punti'))
     n=await tel(inv,T(2026,12,31,21,20));await n.wait_for_timeout(500);await n.clock.run_for(500);await n.locator('.nomi button',has_text=re.compile('^Marco')).click();print('telefono nuovo',await n.inner_text('#punti'))
     # prova rapida
-    d=await tel(U,T(2026,12,27,16,0),360,640);await d.click('text=Provala subito');
+    d=await tel(U,T(2026,12,27,16,0),360,640);await d.click('text=Prova da solo');
     for _ in range(6):
       await d.clock.run_for(1500)
-      if await d.locator('text=Falla scoppiare').count(): await d.click('text=Falla scoppiare');await d.clock.run_for(1500)
+      if await d.locator('text=Estrai adesso').count(): await d.click('text=Estrai adesso');await d.clock.run_for(1500)
       print('prova:',await d.inner_text('h2'));await d.clock.run_for(37000)
     await d.screenshot(path=OUT+'/d.png')
     print('errori JS',errs);await b.close()

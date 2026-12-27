@@ -36,7 +36,8 @@ async def main():
     await h.click('.sez >> text=Punti');await su(h);print('Giulia in editor:',await h.input_value('#pt1'));await h.locator('li:has(#pt1) button >> nth=1').click();await h.fill('#pt4','9');await h.press('#pt4','Tab');await su(*P);await h.screenshot(path=OUT+'/e4.png')
     print('Giulia vede',await g.inner_text('#punti'));await g.click('nav >> text=Classifica');await su(g);print('classifica di Giulia:',(await g.inner_text('.cl')).replace('\n',' | '))
     # lancio della quest nuova
-    await h.click('.sez >> text=Quest');await h.click('summary >> nth=0');await h.screenshot(path=OUT+'/e5.png');await h.click('text=Falla uscire adesso >> nth=0');await vai(T(2026,12,31,21,4,8),*P)
+    await h.click('.sez >> text=Quest');await h.click('summary >> nth=0');await h.screenshot(path=OUT+'/e5.png');await h.click('text=Estraila adesso >> nth=0');await vai(T(2026,12,31,21,4,8),*P)
+    print('Giulia resta in classifica:',await g.evaluate('document.body.dataset.s'),'|',await g.inner_text('#barraT'));await g.click('#barra')
     print('lanciata:',[await x.inner_text('article h2') for x in P]);print(await g.inner_text('article p.grande'));await g.screenshot(path=OUT+'/e6.png')
     # togli Ale a serata in corso
     await h.click('nav >> text=Stanza');await h.click('text=Modifica persone');await h.locator('li:has(#nome2) button').click();await su(*P);print('Ale vede:',(await a.inner_text('main'))[:90].replace('\n',' '))

@@ -16,6 +16,9 @@ function mezzanotte(st){ // prima mezzanotte dentro la serata, se c'è
 }
 const attivi=(n,via)=>[...Array(n).keys()].filter(i=>!(via||[]).includes(i));
 const quest=(st,ref)=>ref=='b'?BOSS:ref=='p'?PRIMA:typeof ref=='number'?QUEST[ref]:(st.cq||[]).find(q=>q.id==ref);
+/* Numero del francobollo: fisso per le quest pronte, il primo libero per quelle scritte da voi */
+const LIBERI=(()=>{const u=new Set([...QUEST,BOSS,PRIMA].map(q=>q.nu));return[...Array(90)].map((_,i)=>i+1).filter(n=>!u.has(n))})();
+const numero=(st,ref)=>typeof ref=='number'||ref=='b'||ref=='p'?quest(st,ref).nu:(i=>LIBERI[i]||91+i-LIBERI.length)(st.cq.findIndex(q=>q.id==ref));
 const catalogo=st=>[...(st.cq||[]).filter(q=>!q.via).map(q=>q.id),...QUEST.map((_,i)=>i)].filter(r=>!(st.off||[]).includes(r));
 const ordine=(st,i,ros)=>mescola(attivi(ros[0],ros[1]),rng(st.id+'ord'+i));
 /* Dopo una modifica a serata iniziata il programma viaggia già scritto (st.p); altrimenti si ricava dal seme */
@@ -28,7 +31,7 @@ function genera(st,prima,adesso,ri,ros,subito){
   const r=rng(st.id+'quest'+(st.k||'')),tutti=attivi(ros[0],ros[1]),out=prima.slice(),uscite=new Set(out.map(z=>z.ref));
   const conta={};out.forEach(z=>z.chi.forEach(c=>conta[c]=(conta[c]||0)+1));
   let coda=mescola(tutti,r).sort((a,b)=>(conta[a]||0)-(conta[b]||0)),sacco=mescola(catalogo(st),r).filter(x=>!uscite.has(x));
-  const q_=ref=>quest(st,ref),ultimi=()=>out.slice(-2).map(z=>z.q.k);
+  const q_=ref=>quest(st,ref),ultimi=()=>out.slice(-2).map(z=>z.q.k).filter(k=>k!='foto'); // le foto possono susseguirsi
   let regolaFino=Math.max(0,...out.filter(z=>z.q.k=='regola').map(z=>z.end+10*MIN));
   const estrai=n=>{const w=[];while(w.length<n){if(!coda.length)coda=mescola(tutti,r);
     const k=coda.findIndex(x=>!w.includes(x));if(k<0){coda=mescola(tutti,r);continue}w.push(coda.splice(k,1)[0])}return w};
@@ -40,7 +43,7 @@ function genera(st,prima,adesso,ri,ros,subito){
     const ok=x=>{const q=q_(x);return(q.n||0)<=tutti.length&&(MINIMO[q.k]||0)<=tutti.length&&(q.k!='regola'||t>regolaFino)};
     const u=ultimi(),vostra=typeof out[out.length-1]?.ref=='string'&&/^c/.test(out[out.length-1].ref);
     const giro=()=>{for(const f of [x=>!vostra&&typeof x=='string'&&ok(x), // le quest aggiunte da voi escono di sicuro, alternate alle altre
-      x=>ok(x)&&k%4==0&&RUOLI.includes(q_(x).k)&&!u.includes(q_(x).k),x=>ok(x)&&!u.includes(q_(x).k),ok]){
+      x=>ok(x)&&k%5==0&&RUOLI.includes(q_(x).k)&&!u.includes(q_(x).k),x=>ok(x)&&!u.includes(q_(x).k),ok]){
       const j=sacco.findIndex(f);if(j>=0)return sacco.splice(j,1)[0]}};
     const x=giro();if(x!==undefined)return x;sacco=mescola(catalogo(st),r);return giro();
   };
@@ -114,7 +117,8 @@ function normalizza(o){
   try{
     if(!/^[a-z0-9]{6,16}$/.test(o.id)||!Array.isArray(o.n)||o.n.length<2||o.n.length>80||!(o.s<o.e)||o.e-o.s>24*60*MIN)return null;
     const N=o.n.length,ix=l=>[...new Set(Array.isArray(l)?l:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<N);
-    const st={id:o.id,n:o.n.map(x=>String(x).slice(0,24)),s:+o.s,e:+o.e,r:RITMI[o.r]?o.r:'normale',t:o.t?1:0};
+    if(!/^[\w-]{22}$/.test(o.x))return null; // chiave segreta dell'album, viaggia solo nell'invito
+    const st={id:o.id,x:o.x,n:o.n.map(x=>String(x).slice(0,24)),s:+o.s,e:+o.e,r:RITMI[o.r]?o.r:'normale',t:o.t?1:0};
     if(!(o.v>0))return st;
     st.v=+o.v;if(o.k>0)st.k=+o.k;st.via=ix(o.via);st.ag={};
     for(const i in o.ag||{})if(+i>=0&&+i<N&&Number.isFinite(+o.ag[i]))st.ag[+i]=num(o.ag[i],-9999,9999,0);

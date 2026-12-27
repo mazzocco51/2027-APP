@@ -2,7 +2,7 @@ const fs=require('fs');eval(['contenuti','motore'].map(f=>fs.readFileSync(__dirn
 const nomi=[...Array(20)].map((_,i)=>'G'+i);let bad=0;const say=(...a)=>{bad++;if(bad<15)console.log('ERR',...a)};
 const s=+new Date('2026-12-31T21:00'),e=+new Date('2027-01-01T03:00'),mz=+new Date('2027-01-01T00:00');
 for(const r of ['calmo','normale','caos']){let tot=[],min=1e9;
- for(let k=0;k<400;k++)for(const N of [4,7,20]){const st={id:'room'+k+'xx',n:nomi.slice(0,N),s,e,r,t:0};
+ for(let k=0;k<400;k++)for(const N of [4,7,20]){const st={id:'room'+k+'xx',x:'a'.repeat(22),n:nomi.slice(0,N),s,e,r,t:0};
   const p=programma(st),p2=programma(decodifica(codifica(st)));
   if(JSON.stringify(p)!=JSON.stringify(p2))say('non sincrono');
   if(N==20)tot.push(p.length);
@@ -24,7 +24,7 @@ for(const r of ['calmo','normale','caos']){let tot=[],min=1e9;
 
 // modifiche a serata in corso
 let nv=0,nq=0;
-for(let k=0;k<600;k++){let st={id:'edit'+k+'xx',n:nomi.slice(0,8+k%13),s,e,r:['calmo','normale','caos'][k%3],t:0},r=rng('z'+k);
+for(let k=0;k<600;k++){let st={id:'edit'+k+'xx',x:'a'.repeat(22),n:nomi.slice(0,8+k%13),s,e,r:['calmo','normale','caos'][k%3],t:0},r=rng('z'+k);
  for(let m=0;m<8;m++){const now=s-30*MIN+(m+r())*52*MIN,prima=programma(st).filter(z=>z.t<=now),op=Math.floor(r()*5),id='c'+k+'a'+m;
   let come='rifai',ref;const q={id,k:'scelti',t:'Nuova '+m,x:'{A} e {B}',d:4,p:2};
   if(op==3)come='salta';if(op==4){ref=Math.floor(r()*QUEST.length);come=now<s?'':{lancia:ref}}
@@ -38,7 +38,8 @@ for(let k=0;k<600;k++){let st={id:'edit'+k+'xx',n:nomi.slice(0,8+k%13),s,e,r:['c
   if(ref!=null&&now>=s&&p[prima.length]?.ref!=ref)say('lancio');
   st=nu}
  st.cq?.forEach(q=>{nq++;if(programma(st).some(z=>z.ref==q.id))nv++})}
-console.log('quest aggiunte uscite',nv,'su',nq);console.log('peso invito dopo 8 modifiche',codifica(modifica({id:'peso12345',n:nomi,s,e,r:'normale',t:0},s+3600e3,x=>{x.via=[2]},'rifai')).length);
+console.log('quest aggiunte uscite',nv,'su',nq);console.log('peso invito dopo 8 modifiche',codifica(modifica({id:'peso12345',x:'a'.repeat(22),n:nomi,s,e,r:'normale',t:0},s+3600e3,x=>{x.via=[2]},'rifai')).length);
+console.log('quota di foto e video',(()=>{let a=0,b=0;for(let k=0;k<200;k++)programma({id:'quota'+k,n:nomi,s,e,r:'normale'}).forEach(z=>{b++;if(/^foto/.test(z.q.k))a++});return Math.round(a/b*100)+'%'})());
 console.log('errori',bad);
-const st={id:'demo1234',n:nomi,s,e,r:'normale',t:0};console.log(programma(st).map(z=>new Date(z.t).toTimeString().slice(0,5)+' '+z.q.k+': '+z.q.t).join('\\n'));
+const st={id:'demo1234',x:'a'.repeat(22),n:nomi,s,e,r:'normale',t:0};console.log(programma(st).map(z=>new Date(z.t).toTimeString().slice(0,5)+' '+z.q.k+': '+z.q.t).join('\\n'));
 `);
