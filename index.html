@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Botti</title>
+<meta name="claude:search" content="Gioco di gruppo per la notte di Capodanno, da usare ognuno sul proprio telefono. Una persona crea la stanza con i nomi, gli altri entrano con un invito e durante la serata compaiono quest a sorpresa con timer, ruoli segreti, missioni personali, sorsi e punti. Chi organizza può aggiungere o togliere persone, correggere i punti e scrivere nuove quest anche a serata iniziata. Grafica rossa e gialla da scatola di petardi, con la miccia che fa da timer. Party game, drinking game, side quest.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#cf1428">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--rosso:#cf1428;--giallo:#ffcf24;--nero:#2b0610;--bg:var(--rosso);--ink:#fff;--btn:var(--giallo);--btnT:var(--nero);--corpo:var(--giallo);--etic:#fff;--mic:#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+body[data-s=quest]{--bg:var(--giallo);--ink:var(--nero);--btn:var(--rosso);--btnT:#fff;--corpo:var(--rosso);--mic:var(--nero)}
+body[data-s=mis],body[data-s=conto],body[data-s=auguri]{--bg:var(--nero)}
+body[data-s=class],body[data-s=stanza],body[data-s=edit],body[data-s=crea],body[data-s=invito],body[data-s=manda],body[data-s=chi]{--bg:#fff;--ink:var(--nero);--btn:var(--rosso);--btnT:#fff}
+h1,h2,.enorme,.cifra,.tempo,.ruolo strong,#punti{font-family:"Bowlby One",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,19vw,104px)}h2{font-size:clamp(30px,8vw,46px)}h3{font-size:19px;margin:28px 0 4px}p{margin:10px 0}
+main{overflow-y:auto;overflow-x:hidden;padding:18px max(18px,calc(50vw - 310px)) 32px}
+header,nav{display:none}.gioco header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px max(18px,calc(50vw - 310px)) 0;font-weight:600}
+.gioco nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--nero)}
+nav button{all:unset;box-sizing:border-box;text-align:center;padding:16px 2px;min-height:56px;color:#fff;font-weight:600;font-size:15px;cursor:pointer}nav button[aria-current=page]{background:var(--giallo);color:var(--nero)}
+button{font:600 17px/1.25 Rubik,system-ui,sans-serif;min-height:52px;padding:12px 18px;border:0;border-radius:6px;background:var(--btn);color:var(--btnT);cursor:pointer}
+button.due{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}button.link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:10px 0}
+button:active{transform:translateY(2px)}:focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px}nav button:focus-visible{outline-color:var(--giallo)!important;outline-offset:-5px!important}
+.pila{display:grid;gap:10px;margin:18px 0}.coppia{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.coppia span{opacity:.85}
+.grande{font-size:20px;line-height:1.42}.nota{font-size:15px}.errore{font-weight:600;color:var(--rosso)}.errore:empty{display:none}
+label{display:block;font-weight:600;margin:16px 0 6px}textarea,input:not([type=checkbox]),select{width:100%;font:16px/1.45 Rubik,system-ui,sans-serif;padding:12px;border:2px solid var(--nero);border-radius:6px;background:#fff;color:var(--nero);min-height:50px}textarea{resize:vertical;overflow-wrap:anywhere}
+.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}
+.botto{display:block;width:100%;max-height:34vh;overflow:visible}.corpo{fill:var(--corpo)}.etic{fill:var(--etic)}.buio{fill:#2b0610;opacity:.2}.luce{fill:#fff;opacity:.45}.tappo{fill:#8f0b1a}.foro{fill:#2b0610}.stella{fill:var(--rosso)}.ombra{fill:#2b0610;opacity:.22}
+.miccia,.cenere{fill:none;stroke-linecap:round}.miccia{stroke:var(--mic);stroke-width:8}.cenere{stroke:var(--ink);opacity:.22;stroke-width:3;stroke-dasharray:2 9}
+.scint path{fill:#ff7a1a;animation:sc .5s steps(2) infinite}.scint circle{fill:#fff}@keyframes sc{50%{transform:rotate(22deg) scale(1.28)}}
+.attesa{text-align:center;position:relative}.attesa .botto{margin-bottom:12px}.attesa button{width:100%;margin-top:8px}.cifra{font-size:34px;margin-top:20px}.enorme{font-size:clamp(110px,42vw,240px);color:var(--giallo);line-height:1}.anno{font-size:clamp(84px,29vw,190px);margin-top:14vh}
+#fuochi{position:fixed;inset:0;pointer-events:none}
+.riga{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin:4px 0}.tempo{font-size:30px;font-variant-numeric:tabular-nums}.tocca{display:inline-block;background:var(--rosso);color:#fff;font-weight:800;font-size:20px;padding:6px 14px;margin:12px 0 0;transform:rotate(-2deg)}
+article .botto{max-height:22vh}.ruolo{background:var(--nero);color:#fff;padding:16px 18px;border-radius:6px;margin:16px 0;--btn:var(--giallo);--btnT:var(--nero)}.ruolo p{margin:0 0 8px}.ruolo strong{display:block;font-size:clamp(28px,8vw,40px);color:var(--giallo);margin:4px 0 10px;overflow-wrap:anywhere}.ruolo .nota{margin:8px 0 0}
+body[data-s=mis] .ruolo{background:var(--rosso);min-height:150px;display:grid;align-content:center;margin:20px 0}.ruolo strong.mis{font:800 25px/1.3 Rubik,system-ui,sans-serif;color:#fff;margin:0}
+.reg{background:var(--nero);color:#fff;margin:22px 0 0;padding:16px 18px;border-radius:6px;--ink:#fff;--btn:var(--giallo);--btnT:var(--nero)}.reg b{font-size:18px}.segnato{font-weight:600}.segnato .link{font-weight:400}
+.nomi{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:18px 0}.nomi small{display:block;font-weight:400;font-size:13px}.nomi .presa{background:none;color:var(--nero);box-shadow:inset 0 0 0 2px currentColor}
+.cl{list-style:none;padding:0;margin:18px 0}.cl li{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;background:#f6e9e6;overflow:hidden;border-radius:4px}.cl i{position:absolute;inset:0 auto 0 0;background:var(--giallo)}.cl li>:not(i){position:relative}.cl strong{font:400 22px "Bowlby One",Impact,sans-serif}.cl small{font-weight:400;font-size:13px}.cl .u{display:block}.cl .io{outline:3px solid var(--rosso);outline-offset:-3px}
+.agg{display:grid;grid-template-columns:1fr auto;gap:8px}.righe{list-style:none;padding:0;margin:10px 0}.righe li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:0 0 8px}.righe.pt li{grid-template-columns:1fr 52px 76px 52px}.righe.pt input{text-align:center;padding:12px 4px}.righe.pt button{padding:0;font-size:24px}.righe span{font-weight:600;overflow-wrap:anywhere}
+.sez{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;border:2px solid var(--nero);border-radius:6px;overflow:hidden}.sez button{border-radius:0;background:none;color:var(--nero);padding:10px 4px}.sez button[aria-pressed=true]{background:var(--nero);color:#fff}
+.ok{background:var(--giallo);padding:12px 16px;border-radius:6px;display:grid;gap:4px;margin:14px 0}.ok button{margin-top:8px}
+.cat details{border-bottom:1px solid #2b061033}.cat summary{list-style:none;cursor:pointer;padding:12px 28px 12px 0;position:relative}.cat summary::-webkit-details-marker{display:none}.cat summary::after{content:"+";position:absolute;right:4px;top:8px;font-size:26px;line-height:1.2}.cat [open] summary::after{content:"−"}.cat small{display:block;font-size:14px}.cat p{margin:0 0 12px}.cat i{font-style:normal;font-weight:600;background:#f6e9e6;padding:1px 5px;border-radius:3px}.cat .off b{text-decoration:line-through}
+.az{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}.az button{min-height:46px;padding:10px 14px;font-size:16px}.ins{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:15px}.ins span{flex:1 1 100%}.ins button{min-height:44px;padding:8px 16px}.due2{grid-template-columns:1fr 1fr}
+.finale{background:#fff;color:var(--nero);padding:16px;border-radius:6px;margin-top:22px}
+.sw{display:grid;grid-template-columns:28px 1fr;gap:12px;font-weight:400;padding:12px 0;margin:0;border-bottom:1px solid #2b061033;cursor:pointer}.sw input{width:26px;height:26px;accent-color:var(--rosso);margin:0}.sw b{display:block}ul{padding-left:20px}li{margin:6px 0}
+.poster{text-align:center}.poster .botto{margin-top:2vh}.poster p{max-width:34ch;margin-inline:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="casa">
+<header><span id="nome"></span><span id="punti"></span></header>
+<main></main>
+<nav aria-label="Sezioni"><button data-a="tab" data-t="quest">Quest</button><button data-a="tab" data-t="mis">Missione</button><button data-a="tab" data-t="class">Classifica</button><button data-a="tab" data-t="stanza">Stanza</button></nav>
+<script>
+{
+/* ===== CONTENUTI: aggiungi, togli o cambia le quest qui =====
+   {A} {B} {C} = giocatori estratti a sorte    k = tipo di quest
+   d = minuti a disposizione    p = punti    n = quanti giocatori estrarre */
+const QUEST = [
+ // --- giocatori estratti ---
+ {k:'scelti',n:2,d:5,p:3,t:'Il doppiatore',x:'{A} può solo muovere le labbra, {B} gli dà la voce. Dovete reggere una conversazione con almeno tre persone. Chi molla prima beve 2 sorsi.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Telecronaca in diretta',x:'{A} fa la telecronaca di tutto quello che fa {B}, ad alta voce, per tre minuti. Se {A} resta zitto più di cinque secondi beve 2 sorsi.'},
+ {k:'scelti',n:2,d:8,p:3,t:'Sottobraccio',x:'{A} e {B} restano a braccetto finché scade la miccia. Se vi staccate, 2 sorsi a testa.'},
+ {k:'scelti',n:2,d:5,p:3,t:'Scambio di persona',x:'{A} fa {B} e {B} fa {A}: voce, gesti, frasi tipiche. Il gruppo vota chi è più credibile. L’altro beve 2 sorsi.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Braccio di ferro',x:'{A} contro {B}. Prima del via tutti puntano su uno dei due alzando la mano: chi ha puntato male beve 1 sorso.'},
+ {k:'scelti',n:2,d:3,p:3,t:'Sguardo di ghiaccio',x:'{A} e {B} si fissano a un metro di distanza. Chi ride per primo beve 2 sorsi. Gli altri possono fare di tutto per farli ridere, tranne toccarli.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Il piazzista',x:'{B} sceglie un oggetto inutile nella stanza. {A} ha sessanta secondi per venderlo a tutti. Se almeno metà gruppo lo comprerebbe, quest riuscita.'},
+ {k:'scelti',n:3,d:4,p:3,t:'Il monumento',x:'{A}, {B} e {C} diventano il monumento ai caduti di questo Capodanno. Un minuto immobili. Chi si muove beve 2 sorsi.'},
+ {k:'scelti',n:2,d:5,p:3,t:'Duetto forzato',x:'Il gruppo sceglie un ritornello. {A} e {B} lo cantano guardandosi negli occhi, con convinzione. Se vi fermate, 2 sorsi a testa.'},
+ {k:'scelti',n:3,d:6,p:3,t:'Il processo',x:'{A} è sotto accusa per un crimine assurdo inventato da {B}. {C} è l’avvocato difensore. Un minuto a testa, poi il gruppo vota. Chi perde beve 2 sorsi.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Il saluto segreto',x:'{A} e {B} inventano un saluto con almeno sei mosse. Va eseguito due volte davanti a tutti, identico. Se sbagliate, 1 sorso a testa.'},
+ {k:'scelti',n:1,d:4,p:2,t:'Due verità e una balla',x:'{A} racconta tre cose successe nel suo 2026, una è inventata. Tutti votano insieme. Chi ci casca beve 1 sorso.'},
+ {k:'scelti',n:1,d:4,p:3,t:'Brindisi obbligato',x:'{A} fa un brindisi solenne che deve contenere le parole “tartaruga”, “mutuo” e “Sanremo”. Se qualcuno si commuove, punti pieni. Poi un sorso tutti.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Traduzione simultanea',x:'{A} tiene un discorso in una lingua che non esiste. {B} traduce frase per frase. Almeno un minuto, senza ridere: chi ride beve 1 sorso.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Ritratto alla cieca',x:'{A} disegna {B} senza mai guardare il foglio (o lo schermo). Un minuto. Se il gruppo riconosce il soggetto bevono gli altri, altrimenti 2 sorsi a {A}.'},
+ {k:'scelti',n:2,d:5,p:3,t:'Il maggiordomo',x:'{A} è il maggiordomo di {B}: lo annuncia quando entra, gli porge il bicchiere, gli dà del lei. Al primo “tu” {A} beve 1 sorso.'},
+ {k:'scelti',n:2,d:4,p:3,t:'Lento fuori luogo',x:'{A} e {B} ballano un lento, qualunque musica ci sia adesso. Un minuto intero, con dignità. Se vi arrendete, 2 sorsi a testa.'},
+ {k:'scelti',n:4,d:5,p:3,t:'Il telegiornale',x:'{A} e {B} conducono il TG della serata, {C} è l’inviato sul posto, {D} fa il meteo della stanza. Almeno tre notizie vere successe stasera.'},
+
+ // --- gare: vince uno ---
+ {k:'gara',d:3,p:3,t:'Torneo lampo',x:'Sasso, carta, forbice. Chi perde diventa il tifoso di chi l’ha battuto e lo segue urlando il suo nome. Si va avanti finché restano due tifoserie. Chi perde la finale beve 2 sorsi.'},
+ {k:'gara',d:2,p:3,t:'Caccia al giallo',x:'Il primo che mette al centro della stanza un oggetto giallo che non si mangia vince. L’ultimo ad arrivare a mani vuote beve 1 sorso.'},
+ {k:'gara',d:3,p:2,t:'Archeologia',x:'Chi ha la foto più vecchia nella galleria del telefono? Vince chi la mostra. Il proprietario della più recente beve 1 sorso.'},
+ {k:'gara',d:3,p:2,t:'In riserva',x:'Chi ha la batteria più scarica vince 2 punti e il diritto al caricatore. Chi ha la più carica beve 1 sorso, troppo organizzato.'},
+ {k:'gara',d:3,p:3,t:'Il fenicottero',x:'Tutti su un piede solo, occhi chiusi, lontano dagli spigoli. Vince l’ultimo in piedi. Il primo che appoggia il piede beve 1 sorso.'},
+ {k:'gara',d:3,p:2,t:'Rime baciate',x:'In cerchio: a turno una parola che fa rima con “panettone”. Chi ripete o si blocca più di tre secondi è fuori e beve 1 sorso. Vince l’ultimo rimasto.'},
+ {k:'gara',d:2,p:2,t:'Dito sul naso',x:'Dito sul naso, adesso, senza dire niente. L’ultimo che se ne accorge beve 2 sorsi. Il primo di tutti prende i punti.'},
+ {k:'gara',d:3,p:3,t:'La moneta più vecchia',x:'Svuotate tasche e portafogli: vince chi trova la moneta più vecchia. Chi non ha nemmeno una moneta beve 1 sorso.'},
+ {k:'gara',d:4,p:3,t:'Lo sguardo del gufo',x:'Gara a chi resiste di più senza sbattere le palpebre, tutti insieme. Vi controllate a coppie. Vince l’ultimo, il primo che cede beve 1 sorso.'},
+ {k:'gara',d:4,p:3,t:'Il proposito peggiore',x:'A giro, ognuno dice il proposito più inutile per il 2027. Si vota per alzata di mano: vince il peggiore, che da stasera è vincolante.'},
+
+ // --- due squadre ---
+ {k:'squadre',d:4,p:2,t:'La catena più lunga',x:'Ogni squadra fa la catena più lunga possibile con quello che ha addosso o in tasca: giacche, sciarpe, cinture. Tre minuti. Chi perde beve 1 sorso.'},
+ {k:'squadre',d:4,p:2,t:'La torre',x:'Torre di bicchieri vuoti, quelli di plastica. Vince la più alta ancora in piedi allo scadere. Chi perde beve 1 sorso.'},
+ {k:'squadre',d:4,p:2,t:'Gigante, mago, nano',x:'Sasso-carta-forbice a corpo intero: il gigante schiaccia il mago, il mago strega il nano, il nano morde i piedi al gigante. Ogni squadra sceglie in segreto, poi al tre tutti insieme. Al meglio di tre.'},
+ {k:'squadre',d:6,p:2,t:'Coro da stadio',x:'Tre minuti per scrivere un coro contro l’altra squadra, poi si canta. Vince chi fa ridere anche gli avversari. Chi perde beve 1 sorso.'},
+ {k:'squadre',d:6,p:2,t:'Battaglia di ballo',x:'Venti secondi di coreografia a squadra, tutti coinvolti. Due minuti per prepararla. Vince chi riceve l’applauso più forte.'},
+ {k:'squadre',d:6,p:2,t:'Telefono senza fili muto',x:'Ogni squadra in fila, tutti girati. L’ultimo riceve un mimo e lo passa avanti toccando la spalla di chi ha davanti. Il primo della fila dice cos’era. Il mimo lo sceglie la squadra avversaria.'},
+ {k:'squadre',d:5,p:2,t:'Canticchia',x:'A turno uno di ogni squadra canticchia una canzone a bocca chiusa, i suoi hanno quindici secondi per indovinarla. Prima squadra a tre.'},
+ {k:'squadre',d:5,p:2,t:'Mimo a raffica',x:'Due minuti a squadra: un mimo alla volta, gli avversari suggeriscono i titoli dei film. Vince chi ne indovina di più. Chi perde beve 1 sorso.'},
+
+ // --- votazioni ---
+ {k:'voto',d:2,p:1,t:'Chi arriverà più in ritardo nel 2027?',x:'Al tre, tutti puntano il dito. Il più votato beve 2 sorsi e prende un punto di consolazione.'},
+ {k:'voto',d:2,p:1,t:'Chi dura meno in un’apocalisse zombie?',x:'Al tre, tutti puntano il dito. Il più votato beve 2 sorsi e spiega come morirebbe.'},
+ {k:'voto',d:2,p:1,t:'Chi diventerà famoso per il motivo sbagliato?',x:'Al tre, tutti puntano il dito. Il più votato beve 2 sorsi e racconta il titolo di giornale.'},
+ {k:'voto',d:2,p:1,t:'Chi si addormenta per primo stasera?',x:'Al tre, tutti puntano il dito. Il più votato beve 1 sorso. Se poi succede davvero, si fa la foto.'},
+ {k:'voto',d:2,p:1,t:'Chi risponderà agli auguri a febbraio?',x:'Al tre, tutti puntano il dito. Il più votato beve 2 sorsi e risponde ora a un messaggio in arretrato.'},
+ {k:'voto',d:2,p:1,t:'Chi organizzerebbe la rapina meglio?',x:'Al tre, tutti puntano il dito. Il più votato distribuisce 3 sorsi e assegna i ruoli della banda.'},
+
+ // --- tutto il gruppo ---
+ {k:'tutti',d:4,p:2,t:'Contate fino a venti',x:'Tutto il gruppo, un numero a testa, senza accordarsi. Se due parlano insieme si riparte da uno. Se scade la miccia bevete tutti 1 sorso.'},
+ {k:'tutti',d:5,p:2,t:'Fila muta',x:'Mettetevi in ordine di compleanno, da gennaio a dicembre, senza dire una parola. Poi si controlla. Ogni errore vale un sorso a chi è fuori posto.'},
+ {k:'tutti',d:6,p:2,t:'Il nodo',x:'Gruppi da sette o otto, in cerchio: ognuno prende le mani di due persone diverse, non quelle dei vicini. Sciogliete il nodo senza lasciarvi.'},
+ {k:'tutti',d:3,p:2,t:'Un solo applauso',x:'Tutti a occhi chiusi. Dovete battere le mani una volta sola, nello stesso istante, senza segnali. Tre applausi perfetti e la quest è fatta.'},
+ {k:'tutti',d:3,p:2,t:'La cripta',x:'Silenzio assoluto per due minuti. Il primo che parla beve 2 sorsi e il gruppo perde i punti.'},
+ {k:'tutti',d:3,p:2,t:'La ola',x:'Una ola che attraversa tutta la stanza, andata e ritorno, per tre volte senza buchi. Chi la rompe beve 1 sorso.'},
+
+ // --- ognuno vede una cosa diversa sul telefono ---
+ {k:'animali',d:4,p:2,t:'L’arca di Noè',x:'Sul tuo telefono c’è un animale, e in giro c’è il tuo gemello. Trovatevi solo con il verso: vietato parlare o mostrare lo schermo. L’ultima coppia beve 1 sorso.',
+  w:['Mucca','Gallo','Lupo','Gatto','Asino','Rana','Pecora','Scimmia','Elefante','Gufo','Maiale','Serpente','Cavallo','Papera','Zanzara','Leone','Piccione','Foca','Cinghiale','Delfino']},
+ {k:'animali',d:4,p:2,t:'Colleghi',x:'Sul tuo telefono c’è un mestiere, e in giro c’è un tuo collega. Trovatevi solo mimando: niente parole e niente schermi. L’ultima coppia beve 1 sorso.',
+  w:['Pizzaiolo','Chirurgo','Pescatore','Direttore d’orchestra','Portiere di calcio','Parrucchiere','Tassista','Fotografo','Falegname','Vigile urbano','Pittore','Pilota d’aereo','Barista','Astronauta','Violinista','Giardiniere','Pugile','Postino','Dentista','Scalatore']},
+ {k:'impostore',d:6,p:2,t:'La parola sbagliata',x:'In ogni gruppetto tutti hanno la stessa parola, tranne uno. Non sai se quello sei tu. A giro, un solo indizio a testa, due giri, poi si vota. Se beccate l’impostore beve 2 sorsi lui, altrimenti bevete voi.',w:['Pandoro','Panettone']},
+ {k:'impostore',d:6,p:2,t:'La parola sbagliata: il ritorno',x:'In ogni gruppetto tutti hanno la stessa parola, tranne uno. Non sai se quello sei tu. A giro, un solo indizio a testa, due giri, poi si vota. Se beccate l’impostore beve 2 sorsi lui, altrimenti bevete voi.',w:['Ascensore','Scala mobile']},
+ {k:'impostore',d:6,p:2,t:'La parola sbagliata: la vendetta',x:'In ogni gruppetto tutti hanno la stessa parola, tranne uno. Non sai se quello sei tu. A giro, un solo indizio a testa, due giri, poi si vota. Se beccate l’impostore beve 2 sorsi lui, altrimenti bevete voi.',w:['Matrimonio','Funerale']},
+ {k:'numeri',d:6,p:2,t:'La scala della paura',x:'Hai un numero segreto da 1 a 100. Di’ una cosa che fa paura quanto il tuo numero: 1 è un gattino, 100 è il terrore puro. Mettetevi in ordine senza dire i numeri, poi scopriteli. Chi è fuori posto beve 1 sorso.'},
+ {k:'numeri',d:6,p:2,t:'L’isola deserta',x:'Hai un numero segreto da 1 a 100. Di’ un oggetto da portare su un’isola deserta: 1 è del tutto inutile, 100 ti salva la vita. Mettetevi in ordine senza dire i numeri, poi scopriteli. Chi è fuori posto beve 1 sorso.'},
+ {k:'talpa',d:5,p:2,t:'C’è una talpa',x:'Il gruppo deve contare da 1 a 15, un numero a testa, senza accordarsi. Tra voi c’è chi sabota di proposito. Dopo tre tentativi falliti votate la talpa: se la beccate beve 3 sorsi, altrimenti bevete tutti 1 sorso.'},
+ {k:'talpa',d:5,p:2,t:'Sabotatori in cucina',x:'Tutti insieme, una parola a testa a giro, scrivete la ricetta del cenone perfetto. Qualcuno la sta rovinando di proposito. Alla fine votate la talpa: se la beccate beve 3 sorsi, altrimenti bevete tutti 1 sorso.'},
+
+ // --- foto e video ---
+ {k:'fotogara',d:3,p:3,t:'Più facce possibile',x:'Vince il selfie con più facce riconoscibili. Mandatelo nel gruppo: si contano allo scadere.'},
+ {k:'foto',n:0,d:6,p:2,t:'L’ultima cena',x:'Ricreate L’ultima cena di Leonardo con tutti quelli che ci stanno. Qualcuno deve fare il tavolo, se manca. Foto nel gruppo.'},
+ {k:'foto',n:0,d:4,p:2,t:'Prima e dopo',x:'Foto di gruppo adesso, tutti serissimi, come una foto di classe. Tenete a mente i posti: va rifatta identica a fine serata.'},
+ {k:'foto',n:3,d:5,p:3,t:'Copertina del disco',x:'{A}, {B} e {C} sono un gruppo anni Ottanta. Scattate la copertina dell’album e annunciate il titolo.'},
+ {k:'foto',n:2,d:5,p:3,t:'Film muto',x:'{A} e {B} girano quindici secondi di film muto drammatico: un addio, un tradimento, un ritorno. Video nel gruppo.'},
+ {k:'foto',n:3,d:6,p:3,t:'Lo spot',x:'{A}, {B} e {C} girano venti secondi di pubblicità per l’oggetto più triste della casa. Serve uno slogan. Video nel gruppo.'},
+ {k:'foto',n:2,d:5,p:3,t:'Documentario naturalistico',x:'{A} filma {B} nel suo habitat naturale, sussurrando come nei documentari. Almeno trenta secondi, e {B} non deve reagire.'},
+ {k:'foto',n:2,d:4,p:3,t:'Paparazzata',x:'{A} è una celebrità che scappa, {B} è il paparazzo. Serve uno scatto mosso, colpevole e credibile. Foto nel gruppo.'},
+
+ // --- regole che restano attive ---
+ {k:'regola',d:15,p:0,t:'Senza nomi',x:'Vietato chiamare le persone per nome. Chi sbaglia beve 1 sorso.'},
+ {k:'regola',d:15,p:0,t:'La mano sbagliata',x:'Si beve solo con la mano che non usate per scrivere. Chi viene beccato con l’altra beve ancora.'},
+ {k:'regola',n:1,d:15,p:0,t:'Sua Maestà',x:'Ogni frase rivolta a {A} deve finire con “maestà”. Chi se lo dimentica beve 1 sorso.'},
+ {k:'regola',d:15,p:0,t:'Parole proibite',x:'Vietato dire “capodanno”, “mezzanotte” e “anno”. Ogni volta, 1 sorso.'},
+ {k:'regola',n:1,d:15,p:0,t:'Il maestro del pollice',x:'Quando {A} appoggia un pollice su un tavolo o su un muro, tutti devono imitarlo. L’ultimo beve 1 sorso.'},
+ {k:'regola',n:1,d:15,p:0,t:'Domande trappola',x:'Chi risponde a una domanda di {A} beve 1 sorso. L’unica difesa è rispondere con un’altra domanda.'},
+ {k:'regola',d:15,p:0,t:'Vietato indicare',x:'Nessuno può indicare con il dito. Gomiti, menti e sopracciglia sono ammessi. Chi sbaglia beve 1 sorso.'},
+ {k:'regola',d:15,p:0,t:'Tutti in terza persona',x:'Ognuno parla di sé in terza persona. Chi dice “io” beve 1 sorso.'},
+];
+const BOSS = {k:'tutti',boss:1,d:12,p:5,t:'Boss finale: la memoria del 2026',x:'Tutti in cerchio. Il primo dice una parola che riassume il suo 2026. Il secondo la ripete e aggiunge la sua, e così via fino all’ultimo. Tre errori in tutto e il boss vince: 2 sorsi a testa. Se ce la fate, 5 punti a tutti.'};
+const PRIMA = {k:'scelti',n:2,d:6,p:3,t:'Il primo botto del 2027',x:'{A} e {B} raccolgono un proposito da dieci persone diverse e li leggono ad alta voce. Il gruppo vota il meno credibile: chi l’ha detto beve 2 sorsi.'};
+
+/* Missioni segrete: {A} = bersaglio a caso, {W} = parola a caso */
+const PAROLE = ['cotechino','tombola','commercialista','lenticchie','ornitorinco','condominio','zampogna','tangenziale','prosciutto','citofono','carbonara','ghiacciolo'];
+const MISSIONI = [
+ 'Fai dire a {A} la parola “{W}”.','Fai dire a qualcuno la parola “{W}” senza mai pronunciarla tu.',
+ 'Convinci {A} a farti assaggiare quello che sta bevendo o mangiando.','Fatti raccontare da {A} un ricordo delle elementari.',
+ 'Infila la parola “{W}” in tre conversazioni diverse.','Fai partire un applauso a cui si uniscono almeno cinque persone.',
+ 'Fai un complimento assurdo a {A} e resta serio.','Copia la posizione di {A} per due minuti senza farti notare.',
+ 'Fai alzare {A} da dove è seduto con una scusa.','Convinci qualcuno che hai già incontrato un personaggio famoso stasera.',
+ 'Fai brindare {A} a qualcosa di ridicolo.','Fatti dare il cinque da sei persone diverse.',
+ 'Convinci {A} a cambiare la canzone che sta suonando.','Racconta a due persone la stessa storia falsa con finali diversi.',
+ 'Fatti prestare un accessorio da {A} e indossalo per dieci minuti.','Fai cantare {A} almeno per cinque secondi.',
+ 'Fai in modo che {A} ti chieda “stai bene?”.','Sposta un oggetto ben visibile e aspetta che qualcuno se ne accorga.',
+ 'Convinci {A} a fare una foto con te in una posa scelta da te.','Fai parlare {A} di tasse, mutui o assicurazioni per un minuto.',
+ 'Scopri il secondo nome o un soprannome d’infanzia di {A}.','Fai sbadigliare qualcuno, sbadigliando tu per primo.',
+ 'Chiama {A} con il nome sbagliato tre volte senza che ti corregga.','Fai imitare un animale a {A}.',
+ 'Finisci tre frasi di {A} prima di lui.','Convinci qualcuno a cercare una cosa che non esiste.',
+ 'Fatti spiegare da {A} una cosa che sai già benissimo.','Metti in tasca o nel cappuccio di {A} un tovagliolo piegato.',
+ 'Usa un accento diverso per cinque minuti, senza spiegazioni.','Fai dire a {A} “hai ragione”.',
+ 'Convinci tre persone a spostarsi in un’altra stanza con te.','Fai fare a {A} una flessione, uno squat o una piroetta.',
+ 'Fai battere le mani a tempo ad almeno quattro persone.','Fatti dire da {A} il suo proposito per il 2027.',
+ 'Fischietta la stessa canzone finché qualcuno non la canta.','Chiedi a {A} un consiglio molto serio su un problema inventato.',
+ 'Porta la conversazione sui piccioni, con almeno due persone.','Fai togliere o mettere le scarpe a {A}.',
+ 'Fai guardare {A} verso il soffitto per più di tre secondi.','Convinci {A} che vi siete già conosciuti anni fa da qualche altra parte.',
+];
+const PENITENZE = ['fai cinque squat','racconta una barzelletta, anche brutta','parla in rima fino alla prossima quest','imita qualcuno finché non lo indovinano','fai un complimento sincero a chi ti sta accanto','balla da solo per quindici secondi','cammina all’indietro fino alla prossima stanza','canta un ritornello scelto dagli altri'];
+/* ===== MOTORE: dallo stesso invito ogni telefono ricava le stesse quest ===== */
+const MIN = 60000;
+const RITMI = {calmo:[18,30],normale:[11,19],caos:[6,11]};
+const RUOLI = ['animali','impostore','numeri','talpa','squadre'];
+const MINIMO = {squadre:4,animali:4,impostore:4,numeri:4,talpa:5};
+function rng(s){ // generatore pseudo-casuale con seme testuale
+  let h=1779033703^s.length;
+  for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+}
+function mescola(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mezzanotte(st){ // prima mezzanotte dentro la serata, se c'è
+  if(st.t)return 0;
+  const d=new Date(st.s);d.setHours(24,0,0,0);return d.getTime()<st.e?d.getTime():0;
+}
+const attivi=(n,via)=>[...Array(n).keys()].filter(i=>!(via||[]).includes(i));
+const quest=(st,ref)=>ref=='b'?BOSS:ref=='p'?PRIMA:typeof ref=='number'?QUEST[ref]:(st.cq||[]).find(q=>q.id==ref);
+const catalogo=st=>[...(st.cq||[]).filter(q=>!q.via).map(q=>q.id),...QUEST.map((_,i)=>i)].filter(r=>!(st.off||[]).includes(r));
+const ordine=(st,i,ros)=>mescola(attivi(ros[0],ros[1]),rng(st.id+'ord'+i));
+/* Dopo una modifica a serata iniziata il programma viaggia già scritto (st.p); altrimenti si ricava dal seme */
+function programma(st){
+  if(!st.p)return genera(st,[],0,0,[st.n.length,st.via]);
+  return st.p.map(([ref,s,d,chi,ris,ri],i)=>({i,ref,q:quest(st,ref),t:st.s+s*1000,end:st.s+(s+d)*1000,chi,riserva:ris<0?undefined:ris,ri,ord:ordine(st,i,st.ros[ri])}));
+}
+/* prima = quest già uscite, da non toccare; subito = quest da far scoppiare adesso */
+function genera(st,prima,adesso,ri,ros,subito){
+  const r=rng(st.id+'quest'+(st.k||'')),tutti=attivi(ros[0],ros[1]),out=prima.slice(),uscite=new Set(out.map(z=>z.ref));
+  const conta={};out.forEach(z=>z.chi.forEach(c=>conta[c]=(conta[c]||0)+1));
+  let coda=mescola(tutti,r).sort((a,b)=>(conta[a]||0)-(conta[b]||0)),sacco=mescola(catalogo(st),r).filter(x=>!uscite.has(x));
+  const q_=ref=>quest(st,ref),ultimi=()=>out.slice(-2).map(z=>z.q.k);
+  let regolaFino=Math.max(0,...out.filter(z=>z.q.k=='regola').map(z=>z.end+10*MIN));
+  const estrai=n=>{const w=[];while(w.length<n){if(!coda.length)coda=mescola(tutti,r);
+    const k=coda.findIndex(x=>!w.includes(x));if(k<0){coda=mescola(tutti,r);continue}w.push(coda.splice(k,1)[0])}return w};
+  const metti=(ref,t)=>{
+    const q=q_(ref),n=q.n||0,w=estrai(Math.min(n+(n?1:0),tutti.length)),d=st.t?0.6:q.d,i=out.length;
+    out.push({i,ref,q,t,end:t+d*MIN,chi:w.slice(0,n),riserva:w[n],ri,ord:ordine(st,i,ros)});if(q.k=='regola')regolaFino=t+d*MIN+10*MIN;
+  };
+  const pesca=(t,k)=>{
+    const ok=x=>{const q=q_(x);return(q.n||0)<=tutti.length&&(MINIMO[q.k]||0)<=tutti.length&&(q.k!='regola'||t>regolaFino)};
+    const u=ultimi(),vostra=typeof out[out.length-1]?.ref=='string'&&/^c/.test(out[out.length-1].ref);
+    const giro=()=>{for(const f of [x=>!vostra&&typeof x=='string'&&ok(x), // le quest aggiunte da voi escono di sicuro, alternate alle altre
+      x=>ok(x)&&k%4==0&&RUOLI.includes(q_(x).k)&&!u.includes(q_(x).k),x=>ok(x)&&!u.includes(q_(x).k),ok]){
+      const j=sacco.findIndex(f);if(j>=0)return sacco.splice(j,1)[0]}};
+    const x=giro();if(x!==undefined)return x;sacco=mescola(catalogo(st),r);return giro();
+  };
+  const [a,b]=st.t?[.75,1]:RITMI[st.r]||RITMI.normale,mz=mezzanotte(st);
+  const passo=()=>{const u=out[out.length-1];return Math.max(u.t+(a+r()*(b-a))*MIN,u.q.k=='regola'?0:u.end+(st.t?.1:2)*MIN)};
+  if(subito!=null)metti(subito,adesso+1500);
+  let t=out.length?Math.max(adesso+(st.t?.1:1)*MIN,passo()):Math.max(st.s+(st.t?.1:4)*MIN,adesso),k=out.length;
+  let fatto=!mz||out.some(z=>z.ref=='p')||adesso>mz+12*MIN;
+  while(t<st.e-(st.t?0:5*MIN)&&k<200){
+    if(!fatto&&t>mz-32*MIN){ // finale fisso attorno a mezzanotte
+      const u=out[out.length-1];
+      if(mz-20*MIN>=Math.max(st.s,adesso)&&!(u&&u.end>mz-20*MIN&&u.q.k!='regola')&&!out.some(z=>z.ref=='b'))metti('b',mz-20*MIN);
+      fatto=true;t=Math.max(mz+12*MIN,u&&u.q.k!='regola'?u.end+MIN:0);if(t>=st.e)break;metti('p',t);
+    }else{
+      const j=k==0&&tutti.length>=4?sacco.findIndex(x=>q_(x).k=='animali'):-1,x=j>=0?sacco.splice(j,1)[0]:pesca(t,k);
+      if(x===undefined)break;metti(x,t);
+    }
+    t=passo();k++;
+  }
+  return out;
+}
+/* Applica una modifica e restituisce la nuova stanza. come: '' (solo punti o nomi), 'rifai' (cambiano persone o quest), 'salta', oppure {lancia:ref} */
+function modifica(st,adesso,cambia,come){
+  const v=Math.max(Date.now(),(st.v||0)+1),n=JSON.parse(JSON.stringify(st)),vecchio=programma(st),ros=st.ros||[[st.n.length,st.via||[]]];
+  cambia(n);n.v=v;
+  if(!come)return n;
+  if(adesso<st.s){n.k=v;delete n.p;delete n.ros;return n}
+  const taglia=z=>z.t<=adesso&&z.end>adesso&&z.q.k!='regola'?{...z,end:adesso}:z;
+  let fuori;
+  if(come=='salta'){fuori=vecchio.map(taglia);n.ros=ros}
+  else{
+    n.k=v;n.ros=ros.concat([[n.n.length,n.via||[]]]);const prima=vecchio.filter(z=>z.t<=adesso);
+    fuori=genera(n,come.lancia!=null?prima.map(taglia):prima,adesso,n.ros.length-1,n.ros[n.ros.length-1],come.lancia);
+  }
+  n.p=fuori.map(z=>[z.ref,Math.round((z.t-st.s)/1000),Math.max(0,Math.round((z.end-z.t)/1000)),z.chi,z.riserva??-1,z.ri]);
+  return n;
+}
+/* Cosa vede il giocatore io nella quest z */
+function ruolo(z,io,st){
+  const n=z.ord.length,pos=z.ord.indexOf(io),nomi=f=>z.ord.filter((_,p)=>f(p)).map(x=>st.n[x]).sort((a,b)=>a.localeCompare(b));
+  const k=z.q.k,g=Math.max(1,Math.round(n/5));
+  if(pos<0)return RUOLI.includes(k)?{tit:'Sei arrivato ora',pre:'Quest già iniziata',nota:'Unisciti al gruppo più vicino.'}:null;
+  if(k=='squadre')return{tit:pos%2?'Lenticchie':'Cotechini',pre:'Sei nella squadra',chi:nomi(p=>p%2==pos%2)};
+  if(k=='animali'){const c=Math.floor(n/2),w=mescola(z.q.w,rng(st.id+z.i+'w')),j=pos%c;
+    return{tit:w[j%w.length],pre:'Tu sei',nota:n%2&&j==0?'Siete in tre.':'',segreto:1}}
+  if(k=='impostore'){const inv=rng(st.id+z.i+'w')()<.5,w=inv?[z.q.w[1],z.q.w[0]]:z.q.w;
+    return{tit:pos<g?w[1]:w[0],pre:'La tua parola',gruppo:pos%g+1,chi:nomi(p=>p%g==pos%g),segreto:1,imp:pos<g}}
+  if(k=='numeri'){const w=mescola([...Array(100)].map((_,i)=>i+1),rng(st.id+z.i+'w'));
+    return{tit:String(w[pos]),pre:'Il tuo numero',gruppo:pos%g+1,chi:nomi(p=>p%g==pos%g),segreto:1}}
+  if(k=='talpa')return pos<Math.max(1,Math.round(n/10))
+    ?{tit:'Sei una talpa',pre:'Il tuo ruolo',nota:'Sabota senza farti scoprire.',segreto:1,imp:1}
+    :{tit:'Sei leale',pre:'Il tuo ruolo',nota:'Aiuta il gruppo e tieni gli occhi aperti.',segreto:1};
+  return null;
+}
+function missione(st,io,i){
+  const r=rng(st.id+'m'+io),ord=mescola(MISSIONI,r),r2=rng(st.id+'m'+io+'/'+i);
+  const altri=attivi(st.n.length,st.via).filter(j=>j!=io);
+  return ord[i%ord.length].replace('{A}',st.n[altri[Math.floor(r2()*altri.length)]]).replace('{W}',PAROLE[Math.floor(r2()*PAROLE.length)]);
+}
+const codifica=st=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(st)),b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+/* Controlla tutto quello che arriva da fuori (inviti e rete): niente di malformato entra nella stanza */
+const TIPI_VOSTRI=['scelti','gara','squadre','voto','tutti','foto','regola','numeri','talpa','impostore'];
+const num=(x,a,b,d)=>Number.isFinite(+x)?Math.min(b,Math.max(a,Math.round(+x))):d;
+const quanti=x=>['{D}','{C}','{B}','{A}'].reduce((n,s,i)=>n||(x.includes(s)?4-i:0),0);
+function pulisciQuest(q){
+  const x=String(q.x||'').slice(0,500),k=TIPI_VOSTRI.includes(q.k)?q.k:'tutti',o={id:/^c[a-z0-9]{1,12}$/.test(q.id)?q.id:'c0',k,t:String(q.t||'').slice(0,60),x,d:num(q.d,1,30,4),p:num(q.p,0,20,2),n:quanti(x)};
+  if(k=='impostore')o.w=[0,1].map(i=>String((q.w||[])[i]||'?').slice(0,40));
+  if(q.via)o.via=1;return o;
+}
+function normalizza(o){
+  try{
+    if(!/^[a-z0-9]{6,16}$/.test(o.id)||!Array.isArray(o.n)||o.n.length<2||o.n.length>80||!(o.s<o.e)||o.e-o.s>24*60*MIN)return null;
+    const N=o.n.length,ix=l=>[...new Set(Array.isArray(l)?l:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<N);
+    const st={id:o.id,n:o.n.map(x=>String(x).slice(0,24)),s:+o.s,e:+o.e,r:RITMI[o.r]?o.r:'normale',t:o.t?1:0};
+    if(!(o.v>0))return st;
+    st.v=+o.v;if(o.k>0)st.k=+o.k;st.via=ix(o.via);st.ag={};
+    for(const i in o.ag||{})if(+i>=0&&+i<N&&Number.isFinite(+o.ag[i]))st.ag[+i]=num(o.ag[i],-9999,9999,0);
+    st.cq=(Array.isArray(o.cq)?o.cq:[]).slice(0,120).map(pulisciQuest);
+    st.off=(Array.isArray(o.off)?o.off:[]).filter(r=>Number.isInteger(r)?r>=0&&r<QUEST.length:/^c[a-z0-9]{1,12}$/.test(r));
+    if(Array.isArray(o.p)){
+      st.ros=o.ros.slice(0,400).map(r=>[num(r[0],1,N,N),ix(r[1])]);
+      st.p=o.p.slice(0,400).map(p=>[p[0],+p[1],+p[2],ix(p[3]),Number.isInteger(p[4])&&p[4]<N?p[4]:-1,num(p[5],0,st.ros.length-1,0)]);
+      if(st.p.some(p=>!quest(st,p[0])||!Number.isFinite(p[1])||!Number.isFinite(p[2])||p[3].length<(quest(st,p[0]).n||0)))return null;
+    }
+    return st;
+  }catch(e){return null}
+}
+function decodifica(s){
+  try{
+    s=String(s).trim();const m=s.match(/#g=([\w-]+)/)||s.match(/([\w-]{40,})\s*$/);if(!m)return null;
+    return normalizza(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));
+  }catch(e){return null}
+}
+/* ===== CLASSIFICA LIVE: piccolo client MQTT 5 su due server pubblici gratuiti.
+   Ogni telefono pubblica punti e ultima impresa (scadono dopo 24 ore);
+   chi organizza pubblica anche le modifiche alla stanza: nomi e quest aggiunte (scadono dopo 7 giorni). ===== */
+const BROKER = window.BROKER_TEST || ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+class Linea{
+  constructor(url,tema,ricevi,stato){Object.assign(this,{url,tema,ricevi,stato,ok:false,attesa:2000,fine:false});this.apri()}
+  static str(s){const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]}
+  manda(tipo,corpo){const l=[];let n=corpo.length;do{let b=n%128;n=n>>7;l.push(n?b|128:b)}while(n);
+    try{this.ws.send(new Uint8Array([tipo,...l,...corpo]))}catch(e){}}
+  apri(){
+    let buf=new Uint8Array(0),ws;const S=Linea.str;
+    try{ws=this.ws=new WebSocket(this.url,'mqtt')}catch(e){return this.riprova()}
+    ws.binaryType='arraybuffer';
+    ws.onopen=()=>this.manda(0x10,[...S('MQTT'),5,2,0,60,0,...S('botti'+Math.random().toString(36).slice(2,14))]);
+    ws.onclose=()=>{clearInterval(this.ping);this.ok=false;this.stato();this.riprova()};
+    ws.onmessage=e=>{
+      const n=new Uint8Array(e.data),j=new Uint8Array(buf.length+n.length);j.set(buf);j.set(n,buf.length);buf=j;
+      for(;;){
+        if(buf.length<2)return;
+        let L=0,m=1,p=1,b;do{if(p>=buf.length)return;b=buf[p++];L+=(b&127)*m;m*=128}while(b&128);
+        if(buf.length<p+L)return;
+        const c=buf.slice(p,p+L),t=buf[0]>>4,qos=buf[0]>>1&3;buf=buf.slice(p+L);
+        if(t==2){ if(c[1]!=0){ws.close();return}
+          this.ok=true;this.attesa=2000;this.manda(0x82,[0,1,0,...S(this.tema+'/+'),0]);
+          this.ping=setInterval(()=>this.manda(0xC0,[]),30000);this.stato(); }
+        if(t==3){ let i=2+(c[0]<<8|c[1]);const tema=new TextDecoder().decode(c.slice(2,i));if(qos)i+=2;
+          let pl=0,k=1,x;do{x=c[i++];pl+=(x&127)*k;k*=128}while(x&128);i+=pl;
+          try{this.ricevi(tema.split('/').pop(),JSON.parse(new TextDecoder().decode(c.slice(i))))}catch(e){} }
+      }
+    };
+  }
+  riprova(){if(this.fine)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.apri(),this.attesa);this.attesa=Math.min(this.attesa*1.7,30000)}
+  pubblica(chi,dati,sec=86400){if(this.ok)this.manda(0x31,[...Linea.str(this.tema+'/'+chi),5,2,sec>>>24&255,sec>>>16&255,sec>>>8&255,sec&255,...new TextEncoder().encode(JSON.stringify(dati))])}
+  chiudi(){this.fine=true;clearTimeout(this.tm);try{this.ws.close()}catch(e){}}
+}
+/* ===== APP ===== */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DENTRO=window.top!==window.self;            // aperta dentro Claude: niente link né classifica comune
+const mem={get(k){try{return JSON.parse(localStorage.getItem('botti.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('botti.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('botti.'+k)}catch(e){}}};
+let st=null,io=-1,S=null,prog=[],vista='casa',tab='quest',chiave='',linee=[],pari={},scarto=0,suonata=-1,segreto=false,avviso='',tmSeg;
+const ora=()=>Date.now()+scarto;
+const nuovo=()=>({log:{},mis:[],mi:0,cambi:3,pausa:0,gaffe:0,base:0,sobrio:false,voce:false,suono:true,u:'',ts:0});
+const propri=()=>S.base+Object.values(S.log).reduce((a,b)=>a+b,0)+S.mis.reduce((a,b)=>a+b,0);
+const corr=i=>(st.ag&&st.ag[i])||0,punti=()=>propri()+corr(io),fuori=i=>(st.via||[]).includes(i);
+const salva=(u,muto)=>{if(u)S.u=u;if(!muto)S.ts=Date.now();mem.set('io.'+st.id,{io,S});if(!muto)pubblica()};
+
+/* --- audio: sirena sintetizzata, voce del telefono --- */
+let ac;
+function sblocca(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}sveglio()}
+async function sveglio(){try{if(!window._wl||window._wl.released)window._wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function sirena(breve){
+  try{navigator.vibrate&&navigator.vibrate(breve?80:[300,120,300,120,600])}catch(e){}
+  if(!ac||!S||!S.suono)return;
+  const t=ac.currentTime,g=ac.createGain(),o=ac.createOscillator();o.type='square';g.connect(ac.destination);o.connect(g);
+  const d=breve?.25:2.2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.03);g.gain.setValueAtTime(.22,t+d-.1);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  if(breve)o.frequency.setValueAtTime(330,t);else for(let i=0;i<4;i++){o.frequency.setValueAtTime(420,t+i*.55);o.frequency.linearRampToValueAtTime(980,t+i*.55+.45)}
+  o.start(t);o.stop(t+d);
+}
+function leggi(z){if(!S.voce||!('speechSynthesis'in window))return;
+  setTimeout(()=>{const u=new SpeechSynthesisUtterance(z.q.t+'. '+testo(z));u.lang='it-IT';const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)},2300)}
+
+const miaMissione=()=>{if(!S.mt||S.mt[0]!=S.mi){S.mt=[S.mi,missione(st,io,S.mi)];salva('',true)}return S.mt[1]};
+const testo=z=>z.q.x.replace(/\{([ABCD])\}/g,(_,l)=>st.n[z.chi['ABCD'.indexOf(l)]]);
+const testoHtml=z=>esc(z.q.x).replace(/\{([ABCD])\}/g,(_,l)=>`<b>${esc(st.n[z.chi['ABCD'.indexOf(l)]])}</b>`);
+const hhmm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* --- il botto: la miccia è il timer --- */
+const botto=(cls='')=>`<svg class="botto ${cls}" viewBox="0 0 380 190" role="img" aria-label="Un petardo con la miccia accesa">
+<path class="ombra" d="M22 158h176l16 14H40z"/>
+<g><path class="corpo" d="M34 64h150a14 45 0 0 1 0 90H34a14 45 0 0 1 0-90z"/><path class="buio" d="M22 122h175c-2 20-7 32-13 32H34c-6 0-11-12-12-32z"/>
+<path class="etic" d="M62 64h92v90H62z"/><path class="luce" d="M34 71h146v7H31z"/><ellipse class="tappo" cx="184" cy="109" rx="14" ry="45"/><ellipse class="foro" cx="184" cy="109" rx="4" ry="11"/>
+<path class="stella" d="M108 76l8 19 20-6-9 19 18 10-20 5 3 21-16-14-15 15 2-21-21-3 18-11-10-18 20 4z"/></g>
+<path class="cenere" d="${MIC}"/><path class="miccia" pathLength="1" d="${MIC}"/>
+<g class="scint"><path d="M0-22l5 13 13-6-6 13 13 5-13 5 6 13-13-6-5 13-5-13-13 6 6-13-13-5 13-5-6-13 13 6z"/><circle r="6"/></g></svg>`;
+const MIC='M185 109c34 0 30-62 64-62s22 88 56 88 26-70 58-70';
+function brucia(f){ // f: quota di miccia rimasta, 0..1
+  document.querySelectorAll('.botto').forEach(s=>{const m=s.querySelector('.miccia'),L=m.getTotalLength(),p=m.getPointAtLength(L*f);
+    m.style.strokeDasharray=f+' 2';s.querySelector('.scint').setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`)});
+}
+
+/* --- pulsanti di esito --- */
+const ESITI={scelti:['Ce l’ho fatta','Fallita'],foto:['Fatta','Fallita'],tutti:['Ce l’abbiamo fatta','Fallita'],gara:['Ho vinto io','Non ho vinto'],fotogara:['Ho vinto io','Non ho vinto'],
+ squadre:['Abbiamo vinto','Abbiamo perso'],voto:['Hanno scelto me','Mi è andata bene'],animali:['Ci siamo trovati','Mai trovati'],impostore:['Ho vinto','Ho perso'],talpa:['Ho vinto','Ho perso'],numeri:['Ero al posto giusto','Fuori posto']};
+function esito(z){
+  if(z.q.k=='regola')return`<button class="due" data-a="gaffe">Ci sono cascato (${S.gaffe} finora)</button>`;
+  if(z.i in S.log)return`<p class="segnato">Segnato: ${S.log[z.i]?'+'+S.log[z.i]+' punti':'nessun punto'}. <button class="link" data-a="annulla" data-i="${z.i}">Annulla</button></p>`;
+  const e=ESITI[z.q.k],mio=!z.q.n||z.chi.includes(io);
+  if(!mio)return`<p class="segnato">Non tocca a te: goditi lo spettacolo. <button class="link" data-a="esito" data-i="${z.i}" data-p="${z.q.p}">Ho sostituito qualcuno e ce l’ho fatta</button></p>`;
+  return`<div class="coppia"><button data-a="esito" data-i="${z.i}" data-p="${z.q.p}">${e[0]} <span>+${z.q.p}</span></button><button class="due" data-a="esito" data-i="${z.i}" data-p="0">${e[1]}</button></div>`;
+}
+const astemio=z=>S.sobrio?`<p class="nota">Per te niente alcol: ogni volta che tocca bere, ${esc(PENITENZE[z.i%PENITENZE.length])}.</p>`:'';
+const TIPI={scelti:'Prescelti',gara:'Tutti contro tutti',squadre:'Due squadre',voto:'Votazione',tutti:'Tutti insieme',animali:'Ruolo segreto',impostore:'Ruolo segreto',numeri:'Numero segreto',talpa:'Ruolo segreto',foto:'Foto e video',fotogara:'Foto e video',regola:'Nuova regola'};
+
+/* --- viste --- */
+const V={
+ casa:()=>`<div class="poster">${botto()}<h1>Botti</h1><p class="grande">Le side quest di Capodanno. Durante la serata la miccia si accende da sola su tutti i telefoni: leggete, fate, bevete.</p>
+  <div class="pila">${mem.get('stanza')?'<button data-a="rientra">Rientra nella stanza</button>':''}<button data-a="vai" data-v="crea">Crea la stanza</button><button class="due" data-a="vai" data-v="invito">Ho un invito</button><button class="due" data-a="prova">Provala subito, una quest al minuto</button></div></div>`,
+ crea:()=>{const d=mem.get('bozza')||{};return`<h2>Crea la stanza</h2><p>Lo fa una persona sola, poi manda l’invito agli altri.</p>
+  <label for="nomi">Nomi, uno per riga</label><textarea id="nomi" rows="9" placeholder="Marco&#10;Giulia&#10;Ale">${esc(d.nomi||'')}</textarea><p class="nota" id="conta"></p>
+  <div class="campi"><div><label for="inizio">Inizio</label><input type="datetime-local" id="inizio" value="${esc(d.inizio||'2026-12-31T21:00')}"></div><div><label for="fine">Fine</label><input type="datetime-local" id="fine" value="${esc(d.fine||'2027-01-01T03:00')}"></div></div>
+  <label for="ritmo">Ritmo</label><select id="ritmo">${[['calmo','Tranquillo: una quest ogni 18-30 minuti'],['normale','Normale: una ogni 11-19 minuti'],['caos','Caos: una ogni 6-11 minuti']].map(([v,l])=>`<option value="${v}"${v==(d.ritmo||'normale')?' selected':''}>${l}</option>`).join('')}</select>
+  <p class="errore" role="alert">${esc(avviso)}</p><div class="pila"><button data-a="crea">Crea e ottieni l’invito</button><button class="due" data-a="vai" data-v="casa">Indietro</button></div>`},
+ invito:()=>`<h2>Entra con l’invito</h2><p>Incolla qui il messaggio che ti hanno mandato.</p><label for="codice">Invito</label><textarea id="codice" rows="5"></textarea><p class="errore" role="alert">${esc(avviso)}</p><div class="pila"><button data-a="entra">Entra</button><button class="due" data-a="vai" data-v="casa">Indietro</button></div>`,
+ manda:()=>`<h2>Manda l’invito a tutti</h2><p>${DENTRO?'Gli altri aprono questa stessa pagina, premono “Ho un invito” e incollano il codice.':'Basta aprire il link. Dentro ci sono i nomi e il programma della serata.'}</p><label for="inv">Invito</label><textarea id="inv" rows="6" readonly>${esc(invito())}</textarea>
+  <div class="pila"><button data-a="copia">Copia l’invito</button><button class="due" data-a="chi">Avanti</button></div><p class="nota">Persone, punti e quest si possono cambiare anche dopo, dalla scheda Stanza.</p>`,
+ chi:()=>`<h2>Chi sei?</h2>${avviso?`<p class="errore">${esc(avviso)}</p>`:''}<p>Scegli il tuo nome. Vedrai ruoli e missioni solo tuoi.</p><div class="nomi">${st.n.map((n,i)=>fuori(i)?'':`<button class="${pari[i]?'presa':''}" data-a="sono" data-i="${i}">${esc(n)}${pari[i]?'<small>già dentro</small>':''}</button>`).join('')}</div><p><button class="link" data-a="esci">Non è la mia stanza</button></p>`,
+};
+const invito=()=>DENTRO||location.protocol=='file:'?codifica(st):location.href.split('#')[0]+'#g='+codifica(st);
+
+const T={
+ quest(f){
+  if(f.fase=='prima')return`<div class="attesa">${botto()}<h2>Si comincia alle ${hhmm(st.s)}</h2><p>Tieni il telefono carico e il volume alto. Alla prima quest suona la sirena.</p><p class="cifra" id="tempo"></p></div>`;
+  if(f.fase=='fine')return`<div class="attesa"><h2>Serata finita</h2><p class="cifra">${punti()} punti</p><p>Chi è ultimo prepara il caffè.</p></div><div class="finale">${T.class()}</div>`;
+  if(f.fase=='conto')return`<div class="attesa"><p class="grande">Mancano</p><p class="enorme" id="tempo"></p><p class="grande">secondi al 2027. Bicchieri in mano.</p></div>`;
+  if(f.fase=='auguri')return`<div class="attesa"><canvas id="fuochi"></canvas><p class="enorme anno">2027</p><p class="grande">Auguri! Posate il telefono e abbracciatevi. Le quest ripartono tra poco.</p></div>`;
+  const z=f.z,reg=f.reg?`<aside class="reg"><b>Regola attiva: ${esc(f.reg.q.t)}</b><p>${testoHtml(f.reg)}</p><p class="nota">Vale fino alle ${hhmm(f.reg.end)}.</p>${esito(f.reg)}</aside>`:'';
+  if(f.fase=='quest'){const r=ruolo(z,io,st),tocca=z.chi.includes(io);
+   return`<article>${botto()}<p class="riga"><span>${TIPI[z.q.k]}</span><span id="tempo" class="tempo"></span></p><h2>${esc(z.q.t)}</h2>${tocca?'<p class="tocca">Tocca a te!</p>':''}
+   <p class="grande">${testoHtml(z)}</p>${r?`<div class="ruolo"><p>${r.gruppo?'Gruppo '+r.gruppo+'. ':''}${r.pre}</p>${r.segreto&&!segreto?'<button data-a="mostra">Mostra, senza farti vedere</button>':`<strong>${esc(r.tit)}</strong>${r.nota?`<p>${esc(r.nota)}</p>`:''}`}${r.chi?`<p class="nota">Con te: ${r.chi.map(esc).join(', ')}</p>`:''}</div>`:''}
+   ${z.riserva!=null?`<p class="nota">Se manca qualcuno, entra ${esc(st.n[z.riserva])}.</p>`:''}${astemio(z)}${esito(z)}</article>${reg}`}
+  const u=f.ult;
+  return`<div class="attesa">${botto('ignota')}<h2>La miccia è accesa</h2><p>La prossima quest può scoppiare da un momento all’altro. Lascia aperta questa pagina.</p>${st.t?'<button data-a="salta">Falla scoppiare adesso</button>':''}</div>${reg}
+   ${u&&u.q.k!='regola'?`<aside class="reg"><b>Com’è finita “${esc(u.q.t)}”?</b>${esito(u)}</aside>`:''}`;
+ },
+ mis(){
+  const p=S.pausa-ora();
+  return`<h2>La tua missione segreta</h2><p>Portala a termine senza farti scoprire. Se qualcuno ti accusa e ha ragione, bevi 2 sorsi. Se ha torto, li beve lui.</p>
+  ${p>0?`<div class="ruolo"><p>Prossima missione tra</p><strong id="tempo2">${mmss(p)}</strong></div>`:`<div class="ruolo grandeR">${segreto?`<strong class="mis">${esc(miaMissione())}</strong>`:'<button data-a="mostra">Mostra, senza farti vedere</button>'}</div>
+  <div class="coppia"><button data-a="mis" data-p="3">Riuscita <span>+3</span></button><button class="due" data-a="mis" data-p="0">Mi hanno beccato</button></div>${S.cambi?`<p><button class="link" data-a="cambia">Cambia missione (${S.cambi} ${S.cambi==1?'cambio rimasto':'cambi rimasti'})</button></p>`:'<p class="nota">Hai finito i cambi.</p>'}`}
+  <p class="nota">Missioni riuscite: ${S.mis.filter(x=>x).length} su ${S.mis.length}.</p>`;
+ },
+ class(){
+  const su=linee.some(l=>l.ok),r=st.n.map((n,i)=>i==io?{i,n,p:punti(),b:S.sobrio,u:S.u,q:1}:{i,n,...(pari[i]||{}),p:(pari[i]?pari[i].p:0)+corr(i),no:!pari[i]&&!(st.ag&&i in st.ag)}).filter(x=>!x.no&&!fuori(x.i)).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)),max=Math.max(1,...r.map(x=>x.p));
+  return`<h2>Classifica</h2>${DENTRO?`<p>Hai <b>${punti()} punti</b>. In questa versione di prova ognuno vede solo i propri: la classifica comune funziona quando la pagina è pubblicata sul web.</p>`:`<p>${su?r.length+(r.length==1?' giocatore dentro':' giocatori dentro')+' su '+(st.n.length-(st.via||[]).length)+'. Si aggiorna da sola.':'Classifica non collegata, riprovo da solo. I tuoi punti sono salvi sul telefono.'}</p>`}
+  <ol class="cl">${r.map((x,j)=>`<li class="${x.q?'io':''}"><i style="width:${Math.max(0,x.p)/max*100}%"></i><span>${j+1}</span><b>${esc(x.n)}${x.b?' <small>non beve</small>':''}${x.u?`<small class="u">${esc(x.u)}</small>`:''}</b><strong>${x.p}</strong></li>`).join('')}</ol>`;
+ },
+ stanza(){
+  const c=(id,l,s)=>`<label class="sw"><input type="checkbox" id="${id}" data-c="${id}" ${S[id]?'checked':''}><span><b>${l}</b>${s}</span></label>`;
+  return`<h2>La tua stanza</h2>${org()?`<div class="pila"><button data-a="modifica" data-e="persone">Modifica persone, punti e quest</button></div><p class="nota">Vuoi un aiuto? Chi inserisce il codice <b>${codice()}</b> nella propria scheda Stanza può modificare anche lui.</p>`:`<label for="cod">Codice organizzatore</label><div class="agg"><input id="cod" inputmode="numeric" maxlength="4" autocomplete="off"><button data-a="orgcod">Sblocca</button></div><p class="nota" id="codn">Serve per modificare persone, punti e quest. Ce l’ha chi ha creato la stanza.</p>`}${c('sobrio','Stasera non bevo','Guidi o non ti va: al posto dei sorsi ricevi una penitenza, e gli altri lo vedono in classifica.')}${c('suono','Sirena','Suona quando scoppia una quest.')}${c('voce','Leggi le quest ad alta voce','Utile sul telefono attaccato alla cassa. I ruoli segreti non vengono letti.')}
+  <div class="pila"><button data-a="sirena">Prova la sirena</button><button class="due" data-a="copia">Copia l’invito per un ritardatario</button><button class="due" data-a="chi">Cambia giocatore</button><button class="due" data-a="esci">Esci dalla stanza</button></div>
+  <h3>Come si gioca</h3><ul><li>I punti sono sulla parola. Chi bara beve.</li><li>Con lo schermo bloccato la sirena non suona: tenete almeno un telefono in carica con la pagina aperta e il volume al massimo.</li><li>Ogni quest si può saltare. I sorsi sono sorsi, non bicchieri: la serata è lunga.</li><li>Chi beve non guida.</li></ul>`;
+ }
+};
+
+/* --- editor della stanza --- */
+const codice=()=>String(1000+Math.floor(rng(st.id+'org')()*9000)),org=()=>!!mem.get('org.'+st.id);
+let sez='persone',form=null,cerca='',detto='';
+const NOMI_TIPI={scelti:'Giocatori estratti a sorte',gara:'Gara, vince uno',squadre:'Due squadre',voto:'Votazione',tutti:'Tutto il gruppo',foto:'Foto o video',regola:'Regola che resta attiva',impostore:'Parola segreta con impostore',numeri:'Numero segreto da 1 a 100',talpa:'Una talpa nel gruppo'};
+const iniziata=()=>ora()>=st.s&&ora()<st.e;
+function applica(f,come,msg){
+  st=modifica(st,ora(),x=>{x.via=x.via||[];x.ag=x.ag||{};x.cq=x.cq||[];x.off=x.off||[];f(x)},come);prog=programma(st);
+  if(!st.t)mem.set('stanza',codifica(st));detto=msg;clearTimeout(tmC);tmC=setTimeout(mandaStanza,500);
+}
+const E={
+ persone(){const a=attivi(st.n.length,st.via);
+  return`<label for="np">Aggiungi persone</label><div class="agg"><input id="np" placeholder="Un nome, o più separati da virgole" autocomplete="off"><button data-a="aggP">Aggiungi</button></div><p class="errore" id="ep" role="alert"></p>
+  <h3>${a.length} in gioco</h3><ul class="righe">${a.map(i=>`<li><input id="nome${i}" data-nome="${i}" value="${esc(st.n[i])}" maxlength="24" aria-label="Nome di ${esc(st.n[i])}"><button class="due" data-a="togliP" data-i="${i}">Togli</button></li>`).join('')}</ul>
+  ${st.via&&st.via.length?`<h3>Fuori</h3><ul class="righe">${st.via.map(i=>`<li><span>${esc(st.n[i])}</span><button class="due" data-a="rimettiP" data-i="${i}">Rimetti</button></li>`).join('')}</ul>`:''}<p class="nota">Per rinominare qualcuno tocca il nome e riscrivilo.</p>`},
+ punti(){const l=!DENTRO&&!st.t;
+  return`<p>${l?'Scrivi il totale giusto o usa i pulsanti.':'Qui vedi solo la correzione che dai a ciascuno, non il suo totale.'} La correzione vale anche per chi non ha il telefono.</p><ul class="righe pt">${attivi(st.n.length,st.via).map(i=>{
+   const v=i==io?punti():(pari[i]?pari[i].p:0)+corr(i);return`<li><span>${esc(st.n[i])}</span><button class="due" data-a="pt" data-i="${i}" data-d="-1" aria-label="Togli un punto a ${esc(st.n[i])}">−</button><input id="pt${i}" data-pt="${i}" type="number" inputmode="numeric" value="${l||i==io?v:corr(i)}" aria-label="Punti di ${esc(st.n[i])}"><button class="due" data-a="pt" data-i="${i}" data-d="1" aria-label="Aggiungi un punto a ${esc(st.n[i])}">+</button></li>`}).join('')}</ul>`},
+ quest(){
+  if(form){const f=form;return`<h3>${f.id?'Modifica la quest':'Nuova quest'}</h3>
+   <label for="ft">Titolo</label><input id="ft" data-f="t" maxlength="60" value="${esc(f.t)}"><label for="fk">Tipo</label><select id="fk" data-f="k">${TIPI_VOSTRI.map(k=>`<option value="${k}"${k==f.k?' selected':''}>${NOMI_TIPI[k]}</option>`).join('')}</select>
+   <label for="fx">Cosa bisogna fare</label><textarea id="fx" data-f="x" rows="5" maxlength="500">${esc(f.x)}</textarea><div class="ins"><span>Inserisci un giocatore estratto a sorte ({A}, {B}… diventano nomi veri):</span>${['A','B','C','D'].map((l,i)=>`<button class="due" data-a="ins" data-l="{${l}}">${i+1}°</button>`).join('')}</div>
+   ${f.k=='impostore'?`<div class="campi"><div><label for="fw0">Parola di tutti</label><input id="fw0" data-f="w0" maxlength="40" value="${esc(f.w0||'')}"></div><div><label for="fw1">Parola dell’impostore</label><input id="fw1" data-f="w1" maxlength="40" value="${esc(f.w1||'')}"></div></div>`:''}
+   <div class="campi due2"><div><label for="fd">Minuti</label><input id="fd" data-f="d" type="number" inputmode="numeric" min="1" max="30" value="${esc(f.d)}"></div><div><label for="fp">Punti</label><input id="fp" data-f="p" type="number" inputmode="numeric" min="0" max="20" value="${esc(f.p)}"></div></div>
+   <p class="errore" id="ef" role="alert"></p><div class="pila"><button data-a="salvaQ">Salva la quest</button><button class="due" data-a="chiudiQ">Annulla</button></div>`}
+  const viva=fase().fase=='quest',riga=ref=>{const q=quest(st,ref),off=(st.off||[]).includes(ref),v=typeof ref=='string';
+   return`<details data-r="${ref}" class="${off?'off':''}"><summary><b>${esc(q.t)}</b><small>${off?'Tolta, non uscirà':(NOMI_TIPI[q.k]||TIPI[q.k])+', '+q.d+' min'+(q.p?', '+q.p+(q.p==1?' punto':' punti'):'')}</small></summary><p>${esc(q.x).replace(/\{([ABCD])\}/g,(_,l)=>`<i>${'ABCD'.indexOf(l)+1}° estratto</i>`)}</p>
+   <div class="az">${iniziata()?`<button data-a="lancia" data-r="${ref}">Falla uscire adesso</button>`:''}${q.k=='animali'||q.k=='fotogara'?'':`<button class="due" data-a="modQ" data-r="${ref}">Modifica</button>`}<button class="due" data-a="${off?'rimettiQ':'togliQ'}" data-r="${ref}">${off?'Rimetti':v?'Elimina':'Togli'}</button></div></details>`};
+  const c=(st.cq||[]).filter(q=>!q.via),t=QUEST.map((_,i)=>i);
+  return`<div class="pila"><button data-a="nuovaQ">Scrivi una nuova quest</button>${viva?'<button class="due" data-a="saltaQ">Chiudi la quest in corso</button>':''}</div>
+  ${c.length?`<h3>Le vostre</h3><div class="cat">${c.map(q=>riga(q.id)).join('')}</div>`:''}
+  <h3>Già pronte (${t.length-(st.off||[]).length} su ${t.length} attive)</h3><label for="cerca">Cerca</label><input id="cerca" value="${esc(cerca)}" autocomplete="off"><div class="cat" id="cat">${t.map(riga).join('')}</div>
+  <p class="nota">Le quest scritte da voi hanno la precedenza sulle altre: escono appena c’è posto nella serata.</p>`}
+};
+T.edit=()=>`<p><button class="link" data-a="tab" data-t="stanza">Torna alla stanza</button></p><h2>Modifica</h2><div class="sez" role="group" aria-label="Cosa modificare">${[['persone','Persone'],['punti','Punti'],['quest','Quest']].map(([k,l])=>`<button aria-pressed="${sez==k}" data-a="modifica" data-e="${k}">${l}</button>`).join('')}</div>
+  ${detto?`<div class="ok" role="status"><b>${esc(detto)}</b><span>${st.t?'':DENTRO?'Qui i telefoni non sono collegati: rimanda l’invito a tutti.':linee.some(l=>l.ok)?'Aggiornato su tutti i telefoni con la pagina aperta.':'Non sei collegato: parte da solo appena torna la rete.'}</span>${DENTRO&&!st.t?'<button data-a="copia">Copia il nuovo invito</button>':''}</div>`:''}${E[sez]()}`;
+function filtra(){const c=cerca.trim().toLowerCase();document.querySelectorAll('#cat details').forEach(d=>d.hidden=!!c&&!d.textContent.toLowerCase().includes(c))}
+
+/* --- fase corrente --- */
+function fase(){
+  const t=ora(),mz=mezzanotte(st);
+  if(t<st.s)return{fase:'prima',fino:st.s};
+  if(mz&&t>=mz-60000&&t<mz)return{fase:'conto',fino:mz};
+  if(mz&&t>=mz&&t<mz+4*MIN)return{fase:'auguri'};
+  if(t>=st.e)return{fase:'fine'};
+  let z=null,reg=null,ult=null;
+  for(const q of prog){if(q.t>t)break;const viva=t<q.end;if(q.q.k=='regola'&&viva&&t>=q.t+(st.t?15000:90000))reg=q;else if(viva)z=q;else ult=q}
+  return z?{fase:'quest',z,reg:reg==z?null:reg}:{fase:'attesa',reg,ult:ult&&t-ult.end<20*MIN?ult:null};
+}
+function disegna(forza){
+  let k=vista,f=null;const alto=$('main').scrollTop;
+  if(vista=='gioco'){f=fase();k=tab=='edit'?'edit'+sez+(form?'f':''):tab+f.fase+(f.z?f.z.i:'')+(f.reg?'r'+f.reg.i:'')+(f.ult?'u'+f.ult.i:'')+(tab=='mis'?S.pausa>ora():'')}
+  if(!forza&&k==chiave){batti(f);return}
+  const cambia=k!=chiave;chiave=k;
+  document.body.dataset.s=vista!='gioco'?vista:tab!='quest'?tab:f.fase;
+  document.body.classList.toggle('gioco',vista=='gioco');
+  $('main').innerHTML=vista=='gioco'?T[tab](f):V[vista]();
+  if(vista=='gioco'){$('#nome').textContent=st.n[io];$('#punti').textContent=punti()+(punti()==1?' punto':' punti');
+    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(tab=='edit'?'stanza':tab)?'page':'false'))}
+  $('main').scrollTop=cambia?0:alto;if(tab=='edit'&&sez=='quest')filtra();
+  if($('#fuochi'))fuochi($('#fuochi'));
+  if(vista=='crea')conta();
+  batti(f);
+}
+function batti(f){
+  if(!f){if($('.botto'))brucia(.82);return}
+  const t=ora(),e=$('#tempo'),e2=$('#tempo2');
+  if(f.fase=='quest'){
+    if(suonata!=f.z.i){suonata=f.z.i;segreto=false;if(tab!='edit')tab='quest';if(t-f.z.t<20000){sirena();leggi(f.z)}if(tab!='edit')disegna(true);return}
+    if(tab=='quest'){brucia(Math.max(0,(f.z.end-t)/(f.z.end-f.z.t)));if(e)e.textContent=mmss(f.z.end-t)}
+  }else if(e&&f.fino){const d=f.fino-t;e.textContent=f.fase=='conto'?Math.ceil(d/1000):d>864e5?'tra '+Math.ceil(d/864e5)+' giorni':d>36e5?`tra ${Math.floor(d/36e5)} h ${Math.floor(d%36e5/6e4)} min`:mmss(d);
+    if(f.fase=='conto'){if(tab!='quest'&&tab!='edit'){tab='quest';disegna(true);return}const s=Math.ceil(d/1000);if(s<=10&&s!=batti.s){batti.s=s;sirena(true)}}
+    if(f.fase=='prima')brucia(.82)}
+  else if(f.fase=='attesa'&&tab=='quest')brucia(.5);
+  if(e2)e2.textContent=mmss(S.pausa-t);
+}
+
+/* --- fuochi d'artificio di mezzanotte --- */
+function fuochi(c){
+  const x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#ffcf24','#fff','#ff7a3d','#7fe0d0'];let p=[];
+  const scoppio=()=>{const cx=W*(.15+Math.random()*.7),cy=H*(.1+Math.random()*.5),k=col[Math.floor(Math.random()*4)];for(let i=0;i<46;i++){const a=i/46*6.283,v=1.5+Math.random()*3;p.push([cx,cy,Math.cos(a)*v,Math.sin(a)*v,1,k])}};
+  scoppio();scoppio();if(matchMedia('(prefers-reduced-motion:reduce)').matches){for(const q of p){x.fillStyle=q[5];x.fillRect(q[0]+q[2]*30,q[1]+q[3]*30,4,4)}return}
+  let n=0;(function giro(){if(!c.isConnected)return;x.clearRect(0,0,W,H);if(++n%38==0)scoppio();p=p.filter(q=>q[4]>0);for(const q of p){q[0]+=q[2];q[1]+=q[3];q[3]+=.035;q[4]-=.012;x.globalAlpha=Math.max(0,q[4]);x.fillStyle=q[5];x.fillRect(q[0],q[1],4,4)}requestAnimationFrame(giro)})();
+}
+
+/* --- stanza e classifica live --- */
+const scrive=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName)&&document.activeElement.type!='checkbox';
+let tmC;
+function mandaStanza(){if(st&&st.v&&!st.t)linee.forEach(l=>l.pubblica('stanza',st,604800))}
+function riceviStanza(d){ // arriva una modifica da chi organizza
+  const o=normalizza(d);if(!o||o.id!=st.id)return;
+  if((o.v||0)<(st.v||0)){clearTimeout(tmC);tmC=setTimeout(mandaStanza,Math.random()*2500);return} // versione vecchia: rimanda la mia
+  if((o.v||0)==(st.v||0))return;
+  clearTimeout(tmC);st=o;prog=programma(st);mem.set('stanza',codifica(st));
+  if(io>=0&&fuori(io)){io=-1;S=null;vista='chi';avviso='Il tuo nome è stato tolto dalla stanza. Se è un errore, chiedi a chi organizza.';disegna(true)}
+  else if(vista=='gioco'&&tab=='edit'&&scrive())return;else if(vista=='gioco'||vista=='chi')disegna(true);
+}
+function apriStanza(o){
+  const salvata=decodifica(mem.get('stanza'));if(salvata&&salvata.id==o.id&&(salvata.v||0)>(o.v||0))o=salvata;
+  tab='quest';sez='persone';form=null;detto='';st=o;prog=programma(st);suonata=-1;scarto=0;pari={};linee.forEach(l=>l.chiudi());linee=[];if(!st.t)mem.set('stanza',codifica(st));
+  if(!DENTRO&&!st.t)linee=BROKER.map(u=>new Linea(u,'botti2027/'+st.id,ricevi,()=>{pubblica();rivedi();clearTimeout(tmC);tmC=setTimeout(mandaStanza,3000+Math.random()*2000)}));
+}
+function ricevi(k,d){
+  if(!st)return;if(k=='stanza')return riceviStanza(d);
+  const i=+k;if(!(i>=0&&i<st.n.length)||!d||!Number.isFinite(d.p)||!Number.isFinite(d.t))return;
+  if(pari[i]&&pari[i].t>=d.t)return;
+  pari[i]={p:Math.round(d.p),b:!!d.b,u:String(d.u||'').slice(0,60),t:d.t};
+  if(i==io&&S&&d.t>S.ts&&!Object.keys(S.log).length&&!S.mis.length){S.base=pari[i].p;S.ts=d.t;salva('',true)} // telefono cambiato: recupera i punti
+  rivedi();
+}
+let tmR;function rivedi(){clearTimeout(tmR);tmR=setTimeout(()=>{if(vista=='chi'||(vista=='gioco'&&(tab=='class'||chiave=='questfine'||(tab=='edit'&&sez=='punti'&&!scrive()))))disegna(true)},300)}
+function pubblica(){if(io<0||!S||!S.ts)return;linee.forEach(l=>l.pubblica(io,{p:propri(),b:S.sobrio?1:0,u:S.u,t:S.ts}))}
+function gioca(i){if(fuori(i)||i>=st.n.length){io=-1;S=null;vista='chi';return disegna(true)}avviso='';const v=mem.get('io.'+st.id);io=i;S=v&&v.io==i?Object.assign(nuovo(),v.S):nuovo();
+  if(!S.ts&&pari[i]){S.base=pari[i].p;S.ts=pari[i].t;salva('',true)}else salva();vista='gioco';tab='quest';disegna(true)}
+
+/* --- azioni --- */
+async function copia(b){const v=invito(),area=$('#inv');try{await navigator.clipboard.writeText(v);b.textContent='Copiato'}catch(e){if(area){area.focus();area.select()}b.textContent='Selezionalo e copialo a mano'}setTimeout(()=>{if(b.isConnected)disegna(true)},1800)}
+const leggiNomi=()=>{const v=[];for(let n of $('#nomi').value.split(/\n|,/)){n=n.trim().slice(0,24);if(n)v.push(n)}return v};
+function correggi(i,d){const f=$('#pt'+i);if(!d)return;applica(x=>x.ag[i]=(x.ag[i]||0)+d,'',`${st.n[i]}: ${d>0?'+':'−'}${Math.abs(d)}`);if(f)f.blur();disegna(true)}
+function conta(){const n=leggiNomi().length;$('#conta').textContent=n?n+(n==1?' giocatore':' giocatori'):'Servono almeno quattro persone.'}
+const bozza=()=>mem.set('bozza',{nomi:$('#nomi').value,inizio:$('#inizio').value,fine:$('#fine').value,ritmo:$('#ritmo').value});
+const nuovoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const A={
+ vai(d){avviso='';vista=d.v;disegna(true)},
+ crea(){bozza();const n=leggiNomi(),s=+new Date($('#inizio').value),e=+new Date($('#fine').value),dopp=n.find((x,i)=>n.findIndex(y=>y.toLowerCase()==x.toLowerCase())!=i);
+  avviso=n.length<4?'Servono almeno quattro nomi.':n.length>60?'Al massimo sessanta nomi.':dopp?`“${dopp}” compare due volte: aggiungi un’iniziale.`:!(s<e)?'La fine deve venire dopo l’inizio.':e-s>864e5?'La serata può durare al massimo 24 ore.':'';
+  if(avviso){$('.errore').textContent=avviso;$('.errore').scrollIntoView({block:'center'});return}
+  apriStanza({id:nuovoId(),n,s,e,r:$('#ritmo').value,t:0});mem.set('org.'+st.id,1);vista='manda';disegna(true)},
+ entra(){const o=decodifica($('#codice').value);if(!o){$('.errore').textContent='Invito non valido: copialo di nuovo per intero.';return}apriStanza(o);vista='chi';disegna(true)},
+ rientra(){const o=decodifica(mem.get('stanza'));if(!o){mem.del('stanza');return disegna(true)}apriStanza(o);const v=mem.get('io.'+st.id);if(v&&v.io>=0)gioca(v.io);else{vista='chi';disegna(true)}},
+ prova(){const s=Date.now();apriStanza({id:nuovoId(),n:['Tu','Giulia','Ale','Sara','Pippo','Marta','Tommi','Bea'],s,e:s+40*MIN,r:'normale',t:1});mem.set('org.'+st.id,1);gioca(0)},
+ chi(){vista='chi';disegna(true)},
+ sono(d){gioca(+d.i)},
+ esci(){avviso='';clearTimeout(tmC);linee.forEach(l=>l.chiudi());linee=[];st=null;io=-1;S=null;mem.del('stanza');if(location.hash)history.replaceState(null,'',location.pathname+location.search);vista='casa';disegna(true)},
+ tab(d){tab=d.t;segreto=false;disegna(true)},
+ salta(){const n=prog.find(q=>q.t>ora());if(n){scarto+=n.t-ora()-800}},
+ mostra(){segreto=true;clearTimeout(tmSeg);tmSeg=setTimeout(()=>{segreto=false;if(vista=='gioco')disegna(true)},12000);disegna(true)},
+ esito(d){const z=prog[+d.i],p=+d.p;S.log[z.i]=p;salva(p?`+${p} con “${z.q.t}”`:`Fallita “${z.q.t}”`);disegna(true)},
+ annulla(d){delete S.log[+d.i];salva('Ci ha ripensato');disegna(true)},
+ gaffe(){S.gaffe++;salva(`Infrange le regole (${S.gaffe})`);disegna(true)},
+ mis(d){const p=+d.p;S.mis.push(p);S.mi++;S.pausa=ora()+(st.t?.3:12)*MIN;segreto=false;salva(p?'+3 con una missione segreta':'Beccato durante la missione segreta');disegna(true)},
+ cambia(){S.cambi--;S.mi++;segreto=false;salva('',true);disegna(true)},
+ orgcod(){if($('#cod').value.trim()==codice()){mem.set('org.'+st.id,1);disegna(true)}else $('#codn').textContent='Codice sbagliato. Chiedilo a chi ha creato la stanza.'},
+ modifica(d){tab='edit';sez=d.e;form=null;detto='';disegna(true)},
+ aggP(){const nomi=$('#np').value.split(/[\n,]/).map(x=>x.trim().slice(0,24)).filter(Boolean),ci=x=>st.n.some((n,i)=>!fuori(i)&&n.toLowerCase()==x.toLowerCase()),dop=nomi.find((x,i)=>ci(x)||nomi.findIndex(y=>y.toLowerCase()==x.toLowerCase())!=i);
+  const e=!nomi.length?'Scrivi almeno un nome.':dop?`“${dop}” c’è già: aggiungi un’iniziale.`:st.n.length+nomi.length>80?'La stanza è piena.':'';if(e){$('#ep').textContent=e;return}
+  applica(x=>{for(const n of nomi){const j=x.via.find(i=>x.n[i].toLowerCase()==n.toLowerCase());if(j!=null)x.via=x.via.filter(i=>i!=j);else x.n.push(n)}},'rifai',nomi.length==1?`Aggiunto: ${nomi[0]}`:`Aggiunti: ${nomi.join(', ')}`);disegna(true)},
+ togliP(d){const i=+d.i;if(attivi(st.n.length,st.via).length<=4){$('#ep').textContent='Servono almeno quattro persone.';$('main').scrollTop=0;return}if(i==io){$('#ep').textContent='Non puoi togliere te stesso da questo telefono.';$('main').scrollTop=0;return}
+  applica(x=>x.via.push(i),'rifai',`Fuori: ${st.n[i]}`);disegna(true)},
+ rimettiP(d){applica(x=>x.via=x.via.filter(i=>i!=+d.i),'rifai',`Di nuovo in gioco: ${st.n[+d.i]}`);disegna(true)},
+ pt(d){correggi(+d.i,+d.d)},
+ nuovaQ(){form={t:'',k:'scelti',x:'',d:4,p:3};detto='';disegna(true)},
+ chiudiQ(){form=null;disegna(true)},
+ modQ(d){const ref=/^c/.test(d.r)?d.r:+d.r,q=quest(st,ref);form={id:ref,t:q.t,k:q.k,x:q.x,d:q.d,p:q.p,w0:q.w&&q.w[0],w1:q.w&&q.w[1]};detto='';disegna(true)},
+ ins(d){const a=$('#fx'),p=a.selectionStart;a.setRangeText(d.l,p,a.selectionEnd,'end');form.x=a.value;a.focus()},
+ salvaQ(){const f=form,n=quanti(f.x),mai=['{A}','{B}','{C}','{D}'].slice(0,n).find(s=>!f.x.includes(s));
+  const e=!f.t.trim()?'Manca il titolo.':!f.x.trim()?'Scrivi cosa bisogna fare.':f.k=='scelti'&&!n?'Per questo tipo inserisci almeno un giocatore estratto nel testo.':mai?`Hai saltato il ${'ABCD'.indexOf(mai[1])+1}° giocatore: usali in ordine.`:f.k=='impostore'&&!(f.w0&&f.w1)?'Servono tutte e due le parole.':'';if(e){$('#ef').textContent=e;return}
+  const id='c'+Date.now().toString(36),q=pulisciQuest({id,k:f.k,t:f.t.trim(),x:f.x.trim(),d:f.d||4,p:f.p===''?0:f.p,w:[f.w0,f.w1]});
+  applica(x=>{if(typeof f.id=='number')x.off.push(f.id);else if(f.id)x.cq.find(c=>c.id==f.id).via=1;x.cq.push(q)},'rifai',f.id!=null?`Modificata: ${q.t}`:`Aggiunta: ${q.t}`);form=null;disegna(true)},
+ togliQ(d){const v=/^c/.test(d.r),t=quest(st,v?d.r:+d.r).t;applica(x=>{if(v)x.cq.find(c=>c.id==d.r).via=1;else x.off.push(+d.r)},'rifai',`Tolta: ${t}`);disegna(true)},
+ rimettiQ(d){applica(x=>x.off=x.off.filter(i=>i!=+d.r),'rifai',`Rimessa: ${quest(st,+d.r).t}`);disegna(true)},
+ lancia(d){const ref=/^c/.test(d.r)?d.r:+d.r,q=quest(st,ref),n=attivi(st.n.length,st.via).length;if((q.n||0)>n||(MINIMO[q.k]||0)>n){detto='Siete troppo pochi per questa quest';return disegna(true)}
+  applica(()=>{},{lancia:ref},`In arrivo: ${q.t}`);clearTimeout(tmC);mandaStanza();tab='quest';disegna(true)},
+ saltaQ(){applica(()=>{},'salta','Quest chiusa');disegna(true)},
+ sirena(){S.suono?sirena():0},
+ copia(d,b){copia(b)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;sblocca();A[b.dataset.a](b.dataset,b)});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c&&S){S[c]=e.target.checked;salva();if(c=='voce'&&S.voce)leggi({q:{t:'Voce attiva',x:''},chi:[]})}if(vista=='crea')bozza();
+  const x=e.target.dataset;
+  if(x.nome!=null){const i=+x.nome,n=e.target.value.trim().slice(0,24);if(!n||st.n.some((y,j)=>j!=i&&!fuori(j)&&y.toLowerCase()==n.toLowerCase())){e.target.value=st.n[i];$('#ep').textContent=n?`“${n}” c’è già.`:'Il nome non può essere vuoto.'}else if(n!=st.n[i]){applica(y=>y.n[i]=n,'',`Rinominato: ${n}`);setTimeout(()=>{if(!scrive())disegna(true)},150)}}
+  if(x.pt!=null){const i=+x.pt,v=Math.round(+e.target.value),l=!DENTRO&&!st.t,ora_=i==io?punti():l?(pari[i]?pari[i].p:0)+corr(i):corr(i);if(Number.isFinite(v)&&e.target.value!=='')correggi(i,v-ora_);else e.target.value=ora_}
+  if(x.f=='k')disegna(true);});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f&&form)form[f]=e.target.value;if(e.target.id=='cerca'){cerca=e.target.value;filtra()}if(e.target.id=='nomi'){conta();bozza()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vista=='gioco'){sveglio();if(ac)ac.resume();disegna()}});
+{ const h=decodifica(location.hash);
+  if(h){const v=mem.get('io.'+h.id);apriStanza(h);if(v&&v.io>=0)gioca(v.io);else{vista='chi';disegna(true)}}
+  else if(mem.get('stanza'))A.rientra();else disegna(true); }
+window.addEventListener('hashchange',()=>{const h=decodifica(location.hash);if(h&&(!st||h.id!=st.id)){apriStanza(h);const v=mem.get('io.'+h.id);if(v&&v.io>=0)gioca(v.io);else{vista='chi';disegna(true)}}});
+setInterval(()=>{if(vista=='gioco')disegna()},250);
+setInterval(pubblica,60000);
+setInterval(()=>{if(st&&org())mandaStanza()},90000);
+}
+</script></body></html>
