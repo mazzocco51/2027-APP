@@ -4,7 +4,7 @@ const BOLLI={rosso:'#dc2a33',verde:'#5cae72',oro:'#f5b82e',ghiaccio:'#cfe5dc',vi
 const NERO='#0e1a14',TIMBRI=['#2f45b5','#c1121f','#6a2fa0','#1f7a4a'],MESI=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
 const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const caratteri=()=>Promise.all([document.fonts.load('40px Anton'),document.fonts.load('900 40px Bitter')]).catch(()=>{});
+const caratteri=()=>Promise.all([document.fonts.load('40px Anton'),document.fonts.load('900 40px Cifre','27'),document.fonts.load('500 27px Roboto')]).catch(()=>{});
 
 /* Foto in due colori: ombre nere, luci del colore del francobollo */
 function bicromia(img,w,h,col){
@@ -45,7 +45,7 @@ function francobollo({nu,t,col,img,quando,seme,scala=1}){
   const m=17,iw=w-m*2,ih=h-m*2;x.save();x.beginPath();x.rect(m,m,iw,ih);x.clip();x.translate(m,m);
   if(img)x.drawImage(bicromia(img,Math.round(iw*scala),Math.round(ih*scala),col),0,0,iw,ih);
   else{x.fillStyle=col;x.fillRect(0,0,iw,ih);motivo(x,iw,ih,nu);
-    x.font='900 190px Bitter';x.textAlign='center';x.textBaseline='middle';const f=Math.min(1,iw*.86/x.measureText(nu).width);x.save();x.translate(iw/2,ih*.37);x.scale(f,f);x.lineJoin='round';x.lineWidth=34;x.strokeStyle=col;x.strokeText(nu,0,0);x.fillStyle=NERO;x.fillText(nu,0,0);x.restore()}
+    x.font='900 190px Cifre';x.textAlign='center';x.textBaseline='middle';const f=Math.min(1,iw*.86/x.measureText(nu).width);x.save();x.translate(iw/2,ih*.37);x.scale(f,f);x.lineJoin='round';x.lineWidth=34;x.strokeStyle=col;x.strokeText(nu,0,0);x.fillStyle=NERO;x.fillText(nu,0,0);x.restore()}
   const T=righeTitolo(x,t,iw-28,104),ah=T.l.length*T.f*1.12+22,y0=ih-ah,u=iw/38;
   x.fillStyle=NERO;x.fillRect(0,y0,iw,ah+1);for(let i=0;i<38;i++){const k=[0,1,2,1][i%4];if(k)x.fillRect(i*u,y0-k*u,u+.5,k*u+.5)} // bordo a maglia
   x.fillStyle=col;x.textAlign='center';x.textBaseline='alphabetic';x.font=T.f+'px Anton';T.l.forEach((r,i)=>x.fillText(r,iw/2,y0+12+T.f*(.93+i*1.12)));

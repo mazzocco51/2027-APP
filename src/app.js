@@ -41,16 +41,32 @@ function esito(z){
   if(z.i in S.log)return`<p class="segnato">Segnato: ${S.log[z.i]?'+'+S.log[z.i]+' punti':'nessun punto'}. <button class="link" data-a="annulla" data-i="${z.i}">Annulla</button></p>`;
   const e=ESITI[z.q.k],mio=!z.q.n||z.chi.includes(io);
   if(!mio)return`<p class="segnato">Stavolta non tocca a te. <button class="link" data-a="esito" data-i="${z.i}" data-p="${z.q.p}">Ho sostituito qualcuno, ed è riuscita</button></p>`;
-  return`<div class="coppia"><button data-a="esito" data-i="${z.i}" data-p="${z.q.p}">${e[0]} <span>+${z.q.p}</span></button><button class="due" data-a="esito" data-i="${z.i}" data-p="0">${e[1]}</button></div>`;
+  return`<div class="coppia"><button data-a="esito" data-i="${z.i}" data-p="${z.q.p}">${e[0]} <b class="piu">+${z.q.p}</b></button><button class="due" data-a="esito" data-i="${z.i}" data-p="0">${e[1]}</button></div>`;
 }
 const astemio=z=>S.sobrio?`<p class="nota">Per te niente alcol: ogni volta che tocca bere, ${esc(PENITENZE[z.i%PENITENZE.length])}.</p>`:'';
 const TIPI={animali:'Ruolo segreto',fotogara:'Gara di foto'};
 
+/* --- icone: quelle di Botti stanno in icone.js; frecce, spunte e simili sono i segni comuni (Material Icons, Apache 2.0) --- */
+const segno=k=>DISEGNI[k]?`<svg class="ic mia" viewBox="0 0 24 24" aria-hidden="true">${DISEGNI[k]}</svg>`:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const IC={
+ si:'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',no:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',indietro:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',sx:'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',dx:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+ scarica:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',piu:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',meno:'M19 13H5v-2h14v2z',matita:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',cestino:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+ copia:'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+ esci:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',scambia:'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+ rifai:'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',via:'M8 5v14l11-7z'};
+const DI_CHI={rientra:'via',prova:'quest',crea:'si',entra:'si',copia:'copia',chi:'scambia',mostra:'missione',salta:'quest',finale:'libro',scaricaPdf:'scarica',scaricaPng:'scarica',salvaMie:'scarica',salvaF:'scarica',togliF:'cestino',sirena:'sirena',esci:'esci',installa:'scarica',nuovaQ:'quest',saltaQ:'no',lancia:'quest',modQ:'matita',togliQ:'cestino',rimettiQ:'rifai',salvaQ:'si',cambia:'rifai',annulla:'rifai',aggP:'piu'};
+function icona(b){const d=b.dataset,a=d.a;
+  return a=='scatta'?(prog[d.i]&&prog[d.i].q.v&&!mia(d.i)?'video':'foto'):a=='esito'||a=='mis'?(b.classList.contains('link')?'':+d.p?'si':'no'):a=='vai'?{crea:'stanza',invito:'invito',casa:'indietro'}[d.v]:a=='modifica'?(b.closest('.sez')?'':'matita'):a=='quale'?(+d.d<0?'sx':'dx'):a=='pt'?(+d.d<0?'meno':'piu'):a=='apri'?(d.i==null?'indietro':''):a=='tab'?(d.t=='stanza'?'indietro':d.t=='album'?'album':''):DI_CHI[a]}
+function vesti(){document.querySelectorAll('main button[data-a]').forEach(b=>{const k=icona(b);if(k&&!b.querySelector('.ic')&&!(b.classList.contains('link')&&b.closest('.segnato')))b.insertAdjacentHTML('afterbegin',segno(k))})}
+document.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',segno({quest:'quest',album:'album',mis:'missione',class:'classifica',stanza:'stanza'}[b.dataset.t])));
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('nav')||b.classList.contains('slot'))return;
+  const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,R=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y)),o=document.createElement('span');o.className='onda';o.setAttribute('aria-hidden','true');o.style.cssText=`width:${R}px;height:${R}px;left:${x-R/2}px;top:${y-R/2}px`;b.append(o);o.addEventListener('animationend',()=>o.remove())});
+
 /* --- viste --- */
 const V={
  casa:()=>`${MAGLIA}<div class="libro"><p class="testata">Botti, album di Capodanno 26/27</p><div class="pagina">${[['q25','2026-12-31T21:12'],['q48',''],['q72','2026-12-31T22:40'],['q44','2026-12-31T23:05']].map(([q,t],i)=>`<div class="slot"><img class="bollo" data-b="${q}"${t?` data-t="${t}"`:''} style="--r:${[-3,2,2.5,-2][i]}deg" alt=""></div>`).join('')}${vuoto(31,'dic')}${vuoto(1,'gen')}</div></div>
-  <h1>Botti</h1><p class="grande">Un album da riempire a Capodanno. A sorpresa esce una quest su tutti i telefoni: la fate, scattate, e la foto diventa un francobollo.</p>
-  <div class="pila">${mem.get('stanza')?'<button data-a="rientra">Rientra nella stanza</button>':''}<button data-a="vai" data-v="crea">Crea la stanza</button><button class="due" data-a="vai" data-v="invito">Ho un invito</button><button class="due" data-a="prova">Prova da solo, una quest al minuto</button>${riquadroInstalla()}</div>`,
+  <h1>Botti</h1><div class="foglio"><p class="grande">Un album da riempire a Capodanno. A sorpresa esce una quest su tutti i telefoni: la fate, scattate, e la foto diventa un francobollo.</p>
+  <div class="pila">${mem.get('stanza')?'<button data-a="rientra">Rientra nella stanza</button>':''}<button data-a="vai" data-v="crea">Crea la stanza</button><button class="due" data-a="vai" data-v="invito">Ho un invito</button><button class="due" data-a="prova">Prova da solo, una quest al minuto</button>${riquadroInstalla()}</div></div>`,
  crea:()=>{const d=mem.get('bozza')||{};return`<h2>Crea la stanza</h2><p>Lo fa una persona sola, poi manda l’invito agli altri.</p>
   <label for="nomi">Nomi, uno per riga</label><textarea id="nomi" rows="9" placeholder="Marco&#10;Giulia&#10;Ale">${esc(d.nomi||'')}</textarea><p class="nota" id="conta"></p>
   <div class="campi"><div><label for="inizio">Inizio</label><input type="datetime-local" id="inizio" value="${esc(d.inizio||'2026-12-31T21:00')}"></div><div><label for="fine">Fine</label><input type="datetime-local" id="fine" value="${esc(d.fine||'2027-01-01T03:00')}"></div></div>
@@ -66,27 +82,27 @@ const invito=()=>DENTRO||location.protocol=='file:'?codifica(st):location.href.s
 let timbra=false,avvisoF='';
 const contaAlbum=()=>{const n=usciti().filter(z=>delle(z.i).length).length;return n?`Nell’album ${n==1?'c’è 1 francobollo':`ci sono ${n} francobolli`}.`:'L’album è ancora vuoto.'};
 const scatta=z=>{const e=z.q.k=='foto'||z.q.k=='fotogara',v=z.q.v,t=mia(z.i)?'Rifai la foto':v?'Aggiungi il video':'Aggiungi la foto';
-  return`<div class="foto"><button data-a="scatta" data-i="${z.i}">${t}${mia(z.i)?'':' <span>+1</span>'}</button>${avvisoF?`<p class="errore">${esc(avvisoF)}</p>`:''}<p class="nota">${v?'Giratelo con il telefono, poi scegliete il file: nell’album finisce un fotogramma, il video resta a voi.':e?'Può scattarla chiunque.':'Da fotografare: '+esc(z.q.f||'questo momento')+'.'}</p></div>`};
+  return`<div class="foto"><button data-a="scatta" data-i="${z.i}">${t}${mia(z.i)?'':' <b class="piu">+1</b>'}</button>${avvisoF?`<p class="errore">${esc(avvisoF)}</p>`:''}<p class="nota">${v?'Giratelo con il telefono, poi scegliete il file: nell’album finisce un fotogramma, il video resta a voi.':e?'Può scattarla chiunque.':'Da fotografare: '+esc(z.q.f||'questo momento')+'.'}</p></div>`};
 const T={
  quest(f){
-  if(f.fase=='prima')return`<h2>Si comincia alle ${hhmm(st.s)}</h2><p class="grande" id="tempo"></p><p>Tieni il telefono carico e il volume alto: a ogni quest suona la sirena. Libera un po’ di memoria per le foto.</p>${MAGLIA}`;
-  if(f.fase=='fine')return`<h2>Serata finita</h2><p class="grande">${contaAlbum()} L’ultimo in classifica prepara il caffè.</p><div class="pila"><button data-a="tab" data-t="album">Apri l’album</button></div><div class="finale">${T.class()}</div>`;
+  if(f.fase=='prima')return`<div class="fascia"><h2>Si comincia alle ${hhmm(st.s)}</h2><p class="grande" id="tempo"></p></div><p>Tieni il telefono carico e il volume alto: a ogni quest suona la sirena. Libera un po’ di memoria per le foto.</p>${MAGLIA}`;
+  if(f.fase=='fine')return`<div class="fascia"><h2>Serata finita</h2><p class="grande">${contaAlbum()} L’ultimo in classifica prepara il caffè.</p></div><div class="pila"><button data-a="tab" data-t="album">Apri l’album</button></div><div class="finale">${T.class()}</div>`;
   if(f.fase=='conto')return`<p class="enorme" id="tempo"></p><p class="grande">secondi alla mezzanotte. Riempite i bicchieri.</p>`;
   if(f.fase=='auguri')return`<p class="enorme anno">2027</p><p class="grande">Auguri! Fatevi una foto, le quest ripartono tra poco.</p>${MAGLIA}`;
   const z=f.z,reg=f.reg?`<aside class="reg"><h3>Regola in corso: ${esc(f.reg.q.t)}</h3><p>${testoHtml(f.reg)}</p><p class="nota">Vale fino alle ${hhmm(f.reg.end)}.</p>${esito(f.reg)}</aside>`:'';
   if(f.fase=='quest'){const r=ruolo(z,io,st),tocca=z.chi.includes(io);
    const nu=numero(st,z.ref);
-   return`<article><div class="testa">${bollo(z.i)}<div><span id="tempo" class="tempo"></span>${tocca?'<p class="tocca">Tocca a te</p>':''}<p class="smo">N. ${nu}${SMORFIA[nu]?'<br>'+SMORFIA[nu]:''}</p></div></div><h2>${esc(z.q.t)}</h2>
+   return`<article><div class="testa">${bollo(z.i)}<div><span id="tempo" class="tempo"></span>${tocca?'<p class="tocca">Tocca a te</p>':''}<p class="smo">N. ${nu}${SMORFIA[nu]?'<br>'+SMORFIA[nu]:''}</p></div><div class="avanzo" aria-hidden="true"><i id="avanzo"></i></div></div><h2>${esc(z.q.t)}</h2>
    <p class="grande">${testoHtml(z)}</p>${r?`<div class="ruolo"><p>${r.gruppo?'Gruppo '+r.gruppo+'. ':''}${r.pre}</p>${r.segreto&&!segreto?'<button data-a="mostra">Mostra (copri lo schermo)</button>':`<strong>${esc(r.tit)}</strong>${r.nota?`<p>${esc(r.nota)}</p>`:''}`}${r.chi?`<p class="nota">Con te: ${r.chi.map(esc).join(', ')}</p>`:''}</div>`:''}
    ${z.riserva!=null?`<p class="nota">Se manca qualcuno, entra ${esc(st.n[z.riserva])}.</p>`:''}${astemio(z)}${scatta(z)}${esito(z)}</article>${reg}`}
   const u=f.ult;
   const L=usciti().filter(q=>delle(q.i).length).slice(-3).reverse();
-  return`${u&&u.q.k!='regola'&&(!(u.i in S.log)||!mia(u.i))?`<aside class="reg"><h3>Com’è finita “${esc(u.q.t)}”?</h3>${mia(u.i)?'':scatta(u)}${esito(u)}</aside>`:''}${reg}<h2>La prossima quest esce a sorpresa</h2><p>Lascia aperta questa pagina, se no non senti la sirena.</p>${L.length?`<div class="tre">${L.map(q=>`<button class="slot" data-a="apri" data-i="${q.i}" aria-label="Apri ${esc(q.q.t)}">${bollo(q.i)}</button>`).join('')}</div>`:''}<p class="nota">${contaAlbum()}</p>${st.t?'<button data-a="salta">Fanne uscire una adesso</button>':''}`;
+  return`<div class="fascia"><h2>La prossima quest esce a sorpresa</h2><p>Lascia aperta questa pagina, se no non senti la sirena.</p></div>${u&&u.q.k!='regola'&&(!(u.i in S.log)||!mia(u.i))?`<aside class="reg"><h3>Com’è finita “${esc(u.q.t)}”?</h3>${mia(u.i)?'':scatta(u)}${esito(u)}</aside>`:''}${reg}${L.length?`<div class="tre">${L.map(q=>`<button class="slot" data-a="apri" data-i="${q.i}" aria-label="Apri ${esc(q.q.t)}">${bollo(q.i)}</button>`).join('')}</div>`:''}<p class="nota">${contaAlbum()}</p>${st.t?'<button data-a="salta">Fanne uscire una adesso</button>':''}`;
  },
  album(){
   if(apri!=null&&prog[apri]){const z=prog[apri],L=delle(apri),o=L[quale]||L[0],nu=numero(st,z.ref),j=o?L.indexOf(o):0;
    return`<p><button class="link" data-a="apri">Torna all’album</button></p><div class="grandeB">${bollo(apri,o&&o.n,timbra?'timbra':'')}</div>
-   ${L.length>1?`<div class="giri"><button class="due" data-a="quale" data-d="-1" aria-label="Foto precedente">Indietro</button><span>${j+1} di ${L.length}</span><button class="due" data-a="quale" data-d="1" aria-label="Foto successiva">Avanti</button></div>`:''}
+   ${L.length>1?`<div class="giri"><button class="due" data-a="quale" data-d="-1" aria-label="Foto precedente"><span>Indietro</span></button><span>${j+1} di ${L.length}</span><button class="due" data-a="quale" data-d="1" aria-label="Foto successiva"><span>Avanti</span></button></div>`:''}
    <h2>${esc(z.q.t)}</h2><p>${testoHtml(z)}</p>${o?`<p class="nota">Foto di ${esc(st.n[o.n]||'?')}, ore ${hhmm(o.t)}.</p><img class="orig" id="orig" alt="La foto originale">`:''}
    ${avvisoF?`<p class="errore" role="alert">${esc(avvisoF)}</p>`:''}
    <div class="pila">${mia(apri)?'':scatta(z)}${o?`<button class="${mia(apri)?'':'due'}" data-a="salvaF" data-n="${o.n}">Salva questa foto</button>`:''}${o&&(o.n==io||org())?`<button class="due" data-a="togliF" data-n="${o.n}">Togli dall’album</button>`:''}</div>`}
@@ -100,18 +116,18 @@ const T={
   const p=S.pausa-ora();
   return`<h2>La tua missione segreta</h2><p>Non farti scoprire. Chi ti accusa e ha ragione ti fa bere 2 sorsi, chi sbaglia li beve lui.</p>
   ${p>0?`<div class="ruolo"><p>Prossima missione tra</p><strong id="tempo2">${mmss(p)}</strong></div>`:`<div class="ruolo grandeR">${segreto?`<strong class="mis">${esc(miaMissione())}</strong>`:'<button data-a="mostra">Mostra (copri lo schermo)</button>'}</div>
-  <div class="coppia"><button data-a="mis" data-p="3">Riuscita <span>+3</span></button><button class="due" data-a="mis" data-p="0">Mi hanno beccato</button></div>${S.cambi?`<p><button class="link" data-a="cambia">Cambia missione (${S.cambi} ${S.cambi==1?'cambio rimasto':'cambi rimasti'})</button></p>`:'<p class="nota">Hai finito i cambi.</p>'}`}
+  <div class="coppia"><button data-a="mis" data-p="3">Riuscita <b class="piu">+3</b></button><button class="due" data-a="mis" data-p="0">Mi hanno beccato</button></div>${S.cambi?`<p><button class="link" data-a="cambia">Cambia missione (${S.cambi} ${S.cambi==1?'cambio rimasto':'cambi rimasti'})</button></p>`:'<p class="nota">Hai finito i cambi.</p>'}`}
   <p class="nota">Missioni riuscite: ${S.mis.filter(x=>x).length} su ${S.mis.length}.</p>`;
  },
  class(){
-  const su=linee.some(l=>l.ok),r=st.n.map((n,i)=>i==io?{i,n,p:punti(),b:S.sobrio,u:S.u,q:1}:{i,n,...(pari[i]||{}),p:(pari[i]?pari[i].p:0)+corr(i),no:!pari[i]&&!(st.ag&&i in st.ag)}).filter(x=>!x.no&&!fuori(x.i)).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)),max=Math.max(1,...r.map(x=>x.p));
+  const su=linee.some(l=>l.ok),r=st.n.map((n,i)=>i==io?{i,n,p:punti(),b:S.sobrio,u:S.u,q:1}:{i,n,...(pari[i]||{}),q:0,p:(pari[i]?pari[i].p:0)+corr(i),no:!pari[i]&&!(st.ag&&i in st.ag)}).filter(x=>!x.no&&!fuori(x.i)).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)),max=Math.max(1,...r.map(x=>x.p));
   return`<h2>Classifica</h2>${DENTRO?`<p>Hai <b>${punti()} punti</b>. In questa versione di prova ognuno vede solo i propri: la classifica comune c’è solo aprendo l’app dal link sul web.</p>`:`<p>${su?r.length+(r.length==1?' giocatore dentro':' giocatori dentro')+' su '+(st.n.length-(st.via||[]).length)+'. Si aggiorna da sola.':'Classifica non collegata, riprovo da solo. I tuoi punti sono salvi sul telefono.'}</p>`}
   <ol class="cl">${r.map((x,j)=>`<li class="${x.q?'io':''}" data-c="${colore(x.i)}"><i style="width:${Math.max(0,x.p)/max*100}%"></i><span>${j+1}</span><b>${esc(x.n)}${x.b?' <small>non beve</small>':''}${x.u?`<small class="u">${esc(x.u)}</small>`:''}</b><strong>${x.p}</strong></li>`).join('')}</ol>`;
  },
  stanza(){
   const c=(id,l,s)=>`<label class="sw"><input type="checkbox" id="${id}" data-c="${id}" ${S[id]?'checked':''}><span><b>${l}</b>${s}</span></label>`;
   return`<h2>La tua stanza</h2>${org()?`<div class="pila"><button data-a="modifica" data-e="persone">Modifica persone, punti e quest</button></div><p class="nota">Vuoi un aiuto? Chi inserisce il codice <b>${codice()}</b> nella propria scheda Stanza può modificare anche lui.</p>`:`<label for="cod">Codice organizzatore</label><div class="agg"><input id="cod" inputmode="numeric" maxlength="4" autocomplete="off"><button data-a="orgcod">Sblocca</button></div><p class="nota" id="codn">Serve per modificare persone, punti e quest. Ce l’ha chi ha creato la stanza.</p>`}${c('sobrio','Stasera non bevo','Al posto dei sorsi hai una penitenza. Gli altri lo vedono in classifica.')}${c('suono','Sirena','Suona a ogni quest.')}${c('voce','Leggi le quest ad alta voce','Da accendere sul telefono attaccato alla cassa. I ruoli segreti non li legge.')}
-  <div class="pila"><button data-a="sirena">Prova la sirena</button><button class="due" data-a="copia">Copia l’invito per un ritardatario</button><button class="due" data-a="chi">Cambia giocatore</button><button class="due" data-a="esci">Esci dalla stanza</button></div>
+  <div class="pila"><button class="due" data-a="sirena">Prova la sirena</button><button class="due" data-a="copia">Copia l’invito per un ritardatario</button><button class="due" data-a="chi">Cambia giocatore</button><button class="due" data-a="esci">Esci dalla stanza</button></div>
   ${riquadroInstalla()}<h3>Regole</h3><ul><li>Ogni foto nell’album vale 1 punto. Gli altri punti sono sulla parola.</li><li>Chi non vuole una sua foto nell’album la fa togliere.</li><li>Ogni quest si può saltare.</li><li>Un sorso è un sorso, non un bicchiere.</li><li>Chi beve non guida.</li><li>Con lo schermo bloccato la sirena non suona. Tenetene uno acceso, in carica, attaccato alla cassa.</li></ul>`;
  }
 };
@@ -132,7 +148,7 @@ const E={
   ${st.via&&st.via.length?`<h3>Fuori</h3><ul class="righe">${st.via.map(i=>`<li><span>${esc(st.n[i])}</span><button class="due" data-a="rimettiP" data-i="${i}">Rimetti</button></li>`).join('')}</ul>`:''}<p class="nota">Per rinominare qualcuno tocca il nome e riscrivilo.</p>`},
  punti(){const l=!DENTRO&&!st.t;
   return`<p>${l?'Scrivi il totale giusto o usa i pulsanti.':'Qui vedi solo la correzione che dai a ciascuno, non il suo totale.'} La correzione vale anche per chi non ha il telefono.</p><ul class="righe pt">${attivi(st.n.length,st.via).map(i=>{
-   const v=i==io?punti():(pari[i]?pari[i].p:0)+corr(i);return`<li><span>${esc(st.n[i])}</span><button class="due" data-a="pt" data-i="${i}" data-d="-1" aria-label="Togli un punto a ${esc(st.n[i])}">−</button><input id="pt${i}" data-pt="${i}" type="number" inputmode="numeric" value="${l||i==io?v:corr(i)}" aria-label="Punti di ${esc(st.n[i])}"><button class="due" data-a="pt" data-i="${i}" data-d="1" aria-label="Aggiungi un punto a ${esc(st.n[i])}">+</button></li>`}).join('')}</ul>`},
+   const v=i==io?punti():(pari[i]?pari[i].p:0)+corr(i);return`<li><span>${esc(st.n[i])}</span><button class="due" data-a="pt" data-i="${i}" data-d="-1" aria-label="Togli un punto a ${esc(st.n[i])}"></button><input id="pt${i}" data-pt="${i}" type="number" inputmode="numeric" value="${l||i==io?v:corr(i)}" aria-label="Punti di ${esc(st.n[i])}"><button class="due" data-a="pt" data-i="${i}" data-d="1" aria-label="Aggiungi un punto a ${esc(st.n[i])}"></button></li>`}).join('')}</ul>`},
  quest(){
   if(form){const f=form;return`<h3>${f.id?'Modifica la quest':'Nuova quest'}</h3>
    <label for="ft">Titolo</label><input id="ft" data-f="t" maxlength="60" value="${esc(f.t)}"><label for="fk">Tipo</label><select id="fk" data-f="k">${TIPI_VOSTRI.map(k=>`<option value="${k}"${k==f.k?' selected':''}>${NOMI_TIPI[k]}</option>`).join('')}</select>
@@ -178,13 +194,13 @@ function disegna(forza){
     document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(tab=='edit'?'stanza':tab)?'page':'false'))}
   $('main').scrollTop=cambia?0:alto;if(tab=='edit'&&sez=='quest')filtra();
   if(vista=='crea')conta();
-  dipingi();{const o=$('#orig');if(o){const d=delle(apri),q=d[quale]||d[0];if(q){const u=URL.createObjectURL(q.g||q.b);o.onload=()=>URL.revokeObjectURL(u);o.src=u}}}
+  vesti();dipingi();{const o=$('#orig');if(o){const d=delle(apri),q=d[quale]||d[0];if(q){const u=URL.createObjectURL(q.g||q.b);o.onload=()=>URL.revokeObjectURL(u);o.src=u}}}
   batti(f);
 }
 let vistaQ=-1;
 function barra(f){ // sotto il nome, quando c'è una quest e sei in un'altra scheda
   const b=$('#barra'),t=ora(),q=f&&f.fase=='quest';if(q&&tab=='quest')vistaQ=f.z.i;
-  const su=vista=='gioco'&&tab!='quest'&&f&&(q||f.fase=='conto'||f.fase=='auguri');b.hidden=!su;if(!su)return;
+  const su=vista=='gioco'&&tab!='quest'&&f&&(q||f.fase=='conto'||f.fase=='auguri');b.hidden=!su;$('nav button').classList.toggle('accesa',!!su&&q&&vistaQ!=f.z.i);if(!su)return;
   const nuova=q&&vistaQ!=f.z.i;b.classList.toggle('nuova',!q||nuova);
   const a=q?(nuova?'Nuova quest: ':'Quest in corso: ')+f.z.q.t:f.fase=='conto'?'Manca poco a mezzanotte':'È il 2027!',c=q?mmss(f.z.end-t):f.fase=='conto'?String(Math.ceil((f.fino-t)/1000)):'Apri';
   if($('#barraT').textContent!=a)$('#barraT').textContent=a;$('#barraO').textContent=c;
@@ -195,7 +211,7 @@ function batti(f){
   const t=ora(),e=$('#tempo'),e2=$('#tempo2');
   if(f.fase=='quest'){
     if(suonata!=f.z.i){suonata=f.z.i;if(tab=='quest'){segreto=false;avvisoF=''}if(t-f.z.t<20000){sirena();leggi(f.z)}barra(f);if(tab=='quest')disegna(true);return}
-    if(tab=='quest'){if(e)e.textContent=mmss(f.z.end-t)}
+    if(tab=='quest'){if(e)e.textContent=mmss(f.z.end-t);const a=$('#avanzo');if(a)a.style.width=Math.max(0,(f.z.end-t)/(f.z.end-f.z.t)*100)+'%'}
   }else if(e&&f.fino){const d=f.fino-t;e.textContent=f.fase=='conto'?Math.ceil(d/1000):d>864e5?'Mancano '+Math.ceil(d/864e5)+' giorni.':d>36e5?`Mancano ${Math.floor(d/36e5)} ore e ${Math.floor(d%36e5/6e4)} minuti.`:`Mancano ${mmss(d)}.`;
     if(f.fase=='conto'){const s=Math.ceil(d/1000);if(s<=10&&s!=batti.s){batti.s=s;sirena(true)}}}
   if(e2)e2.textContent=mmss(S.pausa-t);

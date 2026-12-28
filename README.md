@@ -34,8 +34,9 @@ Dalla scheda Album, **Genera l'album finale** crea un PDF in formato A4 e un'imm
 | `src/album.js` | Francobolli, timbri, foto e immagine finale |
 | `src/finale.js` | PDF, PNG e installazione |
 | `src/app.js` | Schermate e pulsanti |
+| `src/icone.js` | Icone disegnate per l'app |
 | `src/testa.html` | Struttura della pagina e grafica |
-| `src/anton.woff`, `src/bitter.woff` | Caratteri, con le licenze accanto |
+| `src/roboto.woff`, `src/anton.woff`, `src/cifre.woff` | Caratteri, con le licenze accanto |
 
 `index.html` è generato: modifica i file in `src/`, poi esegui `node build.js`.
 
