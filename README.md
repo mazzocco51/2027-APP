@@ -36,7 +36,10 @@ Dalla scheda Album, **Genera l'album finale** crea un PDF in formato A4 e un'imm
 | `src/app.js` | Schermate e pulsanti |
 | `src/icone.js` | Icone disegnate per l'app |
 | `src/testa.html` | Struttura della pagina e grafica |
-| `src/roboto.woff`, `src/anton.woff`, `src/cifre.woff` | Caratteri, con le licenze accanto |
+| `src/moto.js` | Movimenti tra una schermata e l'altra |
+| `src/disegni.js` | Illustrazioni dei francobolli, una scena per quest |
+| `src/materiali/` | Feltro, carta, maglia e toppe ricamate, generati da `strumenti/` |
+| `src/caratteri/` | Caratteri, con le licenze accanto |
 
 `index.html` è generato: modifica i file in `src/`, poi esegui `node build.js`.
 

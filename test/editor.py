@@ -18,13 +18,13 @@ async def main():
       await su(*g)
     h=await tel(U,T(2026,12,31,20,30),360);await h.click('text=Crea la stanza');await h.fill('#nomi','Marco\nGiulia\nAle\nSara\nPippo\nMarta');await h.click('text=Crea e ottieni')
     inv=await h.input_value('#inv');await h.click('text=Avanti');await h.click('button:text-is("Marco")')
-    g=await tel(inv,T(2026,12,31,20,30));await g.locator('.nomi button',has_text='Giulia').click()
-    a=await tel(inv,T(2026,12,31,20,30));await a.locator('.nomi button',has_text='Ale').click();await su(h,g,a)
+    g=await tel(inv,T(2026,12,31,20,30));await g.locator('main .nomi button',has_text='Giulia').click()
+    a=await tel(inv,T(2026,12,31,20,30));await a.locator('main .nomi button',has_text='Ale').click();await su(h,g,a)
     # prima della festa: persone
     await h.click('nav >> text=Stanza');await h.screenshot(path=OUT+'/e0.png');cod=await h.inner_text('main p.nota b');await h.click('text=Modifica persone')
     await h.fill('#np','Tommi, Bea');await h.click('text=Aggiungi >> nth=-1');await h.wait_for_timeout(200);await h.screenshot(path=OUT+'/e1.png')
     await h.locator('li:has(#nome3) button').click();await su(h,g,a)
-    n=await tel(inv,T(2026,12,31,20,31));await n.wait_for_timeout(600);await su(n);print('nuovo arrivato vede:',await n.locator('.nomi button').all_inner_texts());await n.locator('.nomi button',has_text='Tommi').click()
+    n=await tel(inv,T(2026,12,31,20,31));await n.wait_for_timeout(600);await su(n);print('nuovo arrivato vede:',await n.locator('main .nomi button').all_inner_texts());await n.locator('main .nomi button',has_text='Tommi').click()
     P=(h,g,a,n)
     # nuova quest
     await h.click('.sez >> text=Quest');await h.click('text=Scrivi una nuova');await h.fill('#ft','Il <b>limone</b>');await h.fill('#fx','');await h.click('text=Salva la quest');print('errore atteso:',await h.inner_text('#ef'))

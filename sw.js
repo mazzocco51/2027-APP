@@ -1,5 +1,5 @@
 // Tiene una copia dell'app sul telefono: si apre anche senza rete e si aggiorna quando la rete c'è
-const CASSA = 'botti-1', FILE = ['./', 'manifest.webmanifest', 'icone/192.png', 'icone/512.png'];
+const CASSA = 'botti-3', FILE = ['./', 'manifest.webmanifest', 'icone/192.png', 'icone/512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CASSA).then(c => c.addAll(FILE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('botti-') && n !== CASSA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

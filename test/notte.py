@@ -24,7 +24,7 @@ async def main():
     for i,n in enumerate(NOMI[1:]):
       g=await tel(inv,t0);
       if i==5: await g.wait_for_timeout(700);await g.screenshot(path=OUT+'/5chi.png')
-      await g.locator('.nomi button',has_text=re.compile('^'+n)).click();tels.append(g)
+      await g.locator('main .nomi button',has_text=re.compile('^'+n)).click();tels.append(g)
     async def avanti(ms):
       for g in tels: await g.clock.run_for(ms)
     async def vai(t):
@@ -59,7 +59,7 @@ async def main():
     print('divergenze',div,'fasi',len(visti));print(visti)
     # ricarica + telefono nuovo recupera i punti
     p0=await h.inner_text('#punti');await h.reload();await h.wait_for_timeout(300);print('dopo ricarica',p0,'->',await h.inner_text('#punti'))
-    n=await tel(inv,T(2026,12,31,21,20));await n.wait_for_timeout(500);await n.clock.run_for(500);await n.locator('.nomi button',has_text=re.compile('^Marco')).click();print('telefono nuovo',await n.inner_text('#punti'))
+    n=await tel(inv,T(2026,12,31,21,20));await n.wait_for_timeout(500);await n.clock.run_for(500);await n.locator('main .nomi button',has_text=re.compile('^Marco')).click();print('telefono nuovo',await n.inner_text('#punti'))
     # prova rapida
     d=await tel(U,T(2026,12,27,16,0),360,640);await d.click('text=Prova da solo');
     for _ in range(6):

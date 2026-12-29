@@ -29,7 +29,8 @@ const testoHtml=z=>esc(z.q.x).replace(/\{([ABCD])\}/g,(_,l)=>`<b>${esc(st.n[z.ch
 const hhmm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-const MAGLIA='<div class="maglia" aria-hidden="true"></div>',usciti=()=>prog.filter(z=>z.t<=ora());
+for(const[k,v]of[['feltro','feltro'],['grana','carta'],['maglia','maglia']])document.documentElement.style.setProperty('--'+k,`url(${MATERIALI[v]})`);
+const MAGLIA='<div class="sciarpa" aria-hidden="true"></div>',foglia=(h,cl='')=>`<div class="carta ${cl}">${h}</div>`,usciti=()=>prog.filter(z=>z.t<=ora());
 const bollo=(i,n,cl='')=>`<img class="bollo ${cl}" data-b="${i}"${n!=null?` data-n="${n}"`:''} style="--r:${storto(+i||0)}deg" alt="">`;
 const vuoto=(a,b)=>`<div class="slot"><p><b>${a}</b>${b}</p></div>`;
 
@@ -58,15 +59,15 @@ const DI_CHI={rientra:'via',prova:'quest',crea:'si',entra:'si',copia:'copia',chi
 function icona(b){const d=b.dataset,a=d.a;
   return a=='scatta'?(prog[d.i]&&prog[d.i].q.v&&!mia(d.i)?'video':'foto'):a=='esito'||a=='mis'?(b.classList.contains('link')?'':+d.p?'si':'no'):a=='vai'?{crea:'stanza',invito:'invito',casa:'indietro'}[d.v]:a=='modifica'?(b.closest('.sez')?'':'matita'):a=='quale'?(+d.d<0?'sx':'dx'):a=='pt'?(+d.d<0?'meno':'piu'):a=='apri'?(d.i==null?'indietro':''):a=='tab'?(d.t=='stanza'?'indietro':d.t=='album'?'album':''):DI_CHI[a]}
 function vesti(){document.querySelectorAll('main button[data-a]').forEach(b=>{const k=icona(b);if(k&&!b.querySelector('.ic')&&!(b.classList.contains('link')&&b.closest('.segnato')))b.insertAdjacentHTML('afterbegin',segno(k))})}
-document.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',segno({quest:'quest',album:'album',mis:'missione',class:'classifica',stanza:'stanza'}[b.dataset.t])));
+document.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',`<img alt="" src="${MATERIALI['t-'+{quest:'quest',album:'album',mis:'missione',class:'classifica',stanza:'stanza'}[b.dataset.t]]}">`));
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('nav')||b.classList.contains('slot'))return;
   const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,R=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y)),o=document.createElement('span');o.className='onda';o.setAttribute('aria-hidden','true');o.style.cssText=`width:${R}px;height:${R}px;left:${x-R/2}px;top:${y-R/2}px`;b.append(o);o.addEventListener('animationend',()=>o.remove())});
 
 /* --- viste --- */
 const V={
- casa:()=>`${MAGLIA}<div class="libro"><p class="testata">Botti, album di Capodanno 26/27</p><div class="pagina">${[['q25','2026-12-31T21:12'],['q48',''],['q72','2026-12-31T22:40'],['q44','2026-12-31T23:05']].map(([q,t],i)=>`<div class="slot"><img class="bollo" data-b="${q}"${t?` data-t="${t}"`:''} style="--r:${[-3,2,2.5,-2][i]}deg" alt=""></div>`).join('')}${vuoto(31,'dic')}${vuoto(1,'gen')}</div></div>
-  <h1>Botti</h1><div class="foglio"><p class="grande">Un album da riempire a Capodanno. A sorpresa esce una quest su tutti i telefoni: la fate, scattate, e la foto diventa un francobollo.</p>
-  <div class="pila">${mem.get('stanza')?'<button data-a="rientra">Rientra nella stanza</button>':''}<button data-a="vai" data-v="crea">Crea la stanza</button><button class="due" data-a="vai" data-v="invito">Ho un invito</button><button class="due" data-a="prova">Prova da solo, una quest al minuto</button>${riquadroInstalla()}</div></div>`,
+ casa:()=>`${MAGLIA}<div class="carta album libro"><p class="testata">Botti, album di Capodanno 26/27</p><div class="pagina">${[['q25','2026-12-31T21:12'],['q45',''],['q72','2026-12-31T22:40'],['q31','2026-12-31T23:05']].map(([q,t],i)=>`<div class="slot"><img class="bollo" data-b="${q}"${t?` data-t="${t}"`:''} style="--r:${[-3,2,2.5,-2][i]}deg" alt=""></div>`).join('')}${vuoto(31,'dic')}${vuoto(1,'gen')}</div><img class="toppa" src="${MATERIALI.scudo}" alt="Botti 2026-27"></div>
+  <div class="carta biglietto"><p class="grande">Un album da riempire a Capodanno. A sorpresa esce una quest su tutti i telefoni: la fate, scattate, e la foto diventa un francobollo.</p>
+  <div class="pila">${mem.get('stanza')?'<button data-a="rientra">Rientra nella stanza</button>':''}<button data-a="vai" data-v="crea">Crea la stanza</button><button class="due" data-a="vai" data-v="invito">Ho un invito</button><button class="due" data-a="prova">Prova da solo</button>${riquadroInstalla()}</div></div>`,
  crea:()=>{const d=mem.get('bozza')||{};return`<h2>Crea la stanza</h2><p>Lo fa una persona sola, poi manda l’invito agli altri.</p>
   <label for="nomi">Nomi, uno per riga</label><textarea id="nomi" rows="9" placeholder="Marco&#10;Giulia&#10;Ale">${esc(d.nomi||'')}</textarea><p class="nota" id="conta"></p>
   <div class="campi"><div><label for="inizio">Inizio</label><input type="datetime-local" id="inizio" value="${esc(d.inizio||'2026-12-31T21:00')}"></div><div><label for="fine">Fine</label><input type="datetime-local" id="fine" value="${esc(d.fine||'2027-01-01T03:00')}"></div></div>
@@ -85,19 +86,19 @@ const scatta=z=>{const e=z.q.k=='foto'||z.q.k=='fotogara',v=z.q.v,t=mia(z.i)?'Ri
   return`<div class="foto"><button data-a="scatta" data-i="${z.i}">${t}${mia(z.i)?'':' <b class="piu">+1</b>'}</button>${avvisoF?`<p class="errore">${esc(avvisoF)}</p>`:''}<p class="nota">${v?'Giratelo con il telefono, poi scegliete il file: nell’album finisce un fotogramma, il video resta a voi.':e?'Può scattarla chiunque.':'Da fotografare: '+esc(z.q.f||'questo momento')+'.'}</p></div>`};
 const T={
  quest(f){
-  if(f.fase=='prima')return`<div class="fascia"><h2>Si comincia alle ${hhmm(st.s)}</h2><p class="grande" id="tempo"></p></div><p>Tieni il telefono carico e il volume alto: a ogni quest suona la sirena. Libera un po’ di memoria per le foto.</p>${MAGLIA}`;
-  if(f.fase=='fine')return`<div class="fascia"><h2>Serata finita</h2><p class="grande">${contaAlbum()} L’ultimo in classifica prepara il caffè.</p></div><div class="pila"><button data-a="tab" data-t="album">Apri l’album</button></div><div class="finale">${T.class()}</div>`;
+  if(f.fase=='prima')return`<div class="fascia"><h2>Si comincia alle ${hhmm(st.s)}</h2><p class="grande" id="tempo"></p></div>${foglia('<p>Tieni il telefono carico e il volume alto: a ogni quest suona la sirena.</p><p>Libera un po’ di memoria per le foto.</p>','biglietto')}${MAGLIA}`;
+  if(f.fase=='fine')return`<div class="fascia"><h2>Serata finita</h2><p class="grande">${contaAlbum()} L’ultimo in classifica prepara il caffè.</p></div>${foglia(`<div class="pila"><button data-a="tab" data-t="album">Apri l’album</button></div><div class="finale">${T.class()}</div>`)}`;
   if(f.fase=='conto')return`<p class="enorme" id="tempo"></p><p class="grande">secondi alla mezzanotte. Riempite i bicchieri.</p>`;
   if(f.fase=='auguri')return`<p class="enorme anno">2027</p><p class="grande">Auguri! Fatevi una foto, le quest ripartono tra poco.</p>${MAGLIA}`;
   const z=f.z,reg=f.reg?`<aside class="reg"><h3>Regola in corso: ${esc(f.reg.q.t)}</h3><p>${testoHtml(f.reg)}</p><p class="nota">Vale fino alle ${hhmm(f.reg.end)}.</p>${esito(f.reg)}</aside>`:'';
   if(f.fase=='quest'){const r=ruolo(z,io,st),tocca=z.chi.includes(io);
    const nu=numero(st,z.ref);
-   return`<article><div class="testa">${bollo(z.i)}<div><span id="tempo" class="tempo"></span>${tocca?'<p class="tocca">Tocca a te</p>':''}<p class="smo">N. ${nu}${SMORFIA[nu]?'<br>'+SMORFIA[nu]:''}</p></div><div class="avanzo" aria-hidden="true"><i id="avanzo"></i></div></div><h2>${esc(z.q.t)}</h2>
+   return`<article><div class="testa">${bollo(z.i)}<div><div class="cartellino"><span id="tempo" class="tempo"></span><div class="avanzo" aria-hidden="true"><i id="avanzo"></i></div><p class="smo">N. ${nu}${SMORFIA[nu]?'<br>'+SMORFIA[nu]:''}</p></div></div></div><div class="carta">${tocca?'<p class="tocca">Tocca a te</p>':''}<h2>${esc(z.q.t)}</h2>
    <p class="grande">${testoHtml(z)}</p>${r?`<div class="ruolo"><p>${r.gruppo?'Gruppo '+r.gruppo+'. ':''}${r.pre}</p>${r.segreto&&!segreto?'<button data-a="mostra">Mostra (copri lo schermo)</button>':`<strong>${esc(r.tit)}</strong>${r.nota?`<p>${esc(r.nota)}</p>`:''}`}${r.chi?`<p class="nota">Con te: ${r.chi.map(esc).join(', ')}</p>`:''}</div>`:''}
-   ${z.riserva!=null?`<p class="nota">Se manca qualcuno, entra ${esc(st.n[z.riserva])}.</p>`:''}${astemio(z)}${scatta(z)}${esito(z)}</article>${reg}`}
+   ${z.riserva!=null?`<p class="nota">Se manca qualcuno, entra ${esc(st.n[z.riserva])}.</p>`:''}${astemio(z)}${scatta(z)}${esito(z)}${reg}</div></article>`}
   const u=f.ult;
   const L=usciti().filter(q=>delle(q.i).length).slice(-3).reverse();
-  return`<div class="fascia"><h2>La prossima quest esce a sorpresa</h2><p>Lascia aperta questa pagina, se no non senti la sirena.</p></div>${u&&u.q.k!='regola'&&(!(u.i in S.log)||!mia(u.i))?`<aside class="reg"><h3>Com’è finita “${esc(u.q.t)}”?</h3>${mia(u.i)?'':scatta(u)}${esito(u)}</aside>`:''}${reg}${L.length?`<div class="tre">${L.map(q=>`<button class="slot" data-a="apri" data-i="${q.i}" aria-label="Apri ${esc(q.q.t)}">${bollo(q.i)}</button>`).join('')}</div>`:''}<p class="nota">${contaAlbum()}</p>${st.t?'<button data-a="salta">Fanne uscire una adesso</button>':''}`;
+  return`<div class="fascia"><h2>La prossima quest esce a sorpresa</h2><p>Lascia aperta questa pagina, se no non senti la sirena.</p></div>${foglia(`${u&&u.q.k!='regola'&&(!(u.i in S.log)||!mia(u.i))?`<aside class="reg"><h3>Com’è finita “${esc(u.q.t)}”?</h3>${mia(u.i)?'':scatta(u)}${esito(u)}</aside>`:''}${reg}${L.length?`<div class="tre">${L.map(q=>`<button class="slot" data-a="apri" data-i="${q.i}" aria-label="Apri ${esc(q.q.t)}">${bollo(q.i)}</button>`).join('')}</div>`:''}<p class="nota">${contaAlbum()}</p>${st.t?'<button data-a="salta">Fanne uscire una adesso</button>':''}`)}`;
  },
  album(){
   if(apri!=null&&prog[apri]){const z=prog[apri],L=delle(apri),o=L[quale]||L[0],nu=numero(st,z.ref),j=o?L.indexOf(o):0;
@@ -181,26 +182,51 @@ function fase(){
   return z?{fase:'quest',z,reg:reg==z?null:reg}:{fase:'attesa',reg,ult:ult&&t-ult.end<20*MIN?ult:null};
 }
 let posto='';
+let dove=null,altoAlbum=0,foglioOra='',passo=0,scambio=false;
 function disegna(forza){
-  let k=vista,f=null;const alto=$('main').scrollTop;
+  let k=vista,f=null;const m=$('main'),alto=m.scrollTop;
   if(vista=='gioco'){f=fase();k=tab=='edit'?'edit'+sez+(form?'f':''):tab=='album'?(apri!=null?'album'+apri+'n'+quale+'f'+delle(apri).map(d=>d.n+'-'+d.t):'albumf'+fv+'u'+usciti().length):tab+(tab=='quest'?'v'+fv:'')+f.fase+(f.z?f.z.i:'')+(f.reg?'r'+f.reg.i:'')+(f.ult?'u'+f.ult.i:'')+(tab=='mis'?S.pausa>ora():'')}
   if(!forza&&k==chiave){batti(f);return}
-  const qui=vista!='gioco'?vista:[tab,tab=='edit'?sez+!!form:tab=='album'?apri:tab=='quest'?f.fase+(f.z?f.z.i:''):''].join(),cambia=qui!=posto;posto=qui;chiave=k;
-  document.body.dataset.s=vista!='gioco'?vista:tab!='quest'?tab:f.fase;
+  const g0=vista=='gioco',qui=!g0?vista:[tab,tab=='edit'?sez+!!form:tab=='album'?apri:tab=='quest'?f.fase+(f.z?f.z.i:''):''].join(),cambia=qui!=posto;posto=qui;chiave=k;
+  const era=dove;dove={l:LIV[g0?tab:vista],g:g0,s:!g0?vista:tab!='quest'?tab:f.fase,apri:g0&&tab=='album'?apri:null,segreto};
+  document.body.dataset.s=dove.s;
   document.body.dataset.c=vista=='casa'?'rosso':f&&tab=='quest'&&f.fase=='quest'?colore(numero(st,f.z.ref)):f?colore(io):'';
-  document.body.classList.toggle('gioco',vista=='gioco');
-  $('main').innerHTML=vista=='gioco'?T[tab](f):V[vista]();
-  if(vista=='gioco'){$('#nome').textContent=st.n[io];$('#punti').textContent=punti()+(punti()==1?' punto':' punti');
-    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(tab=='edit'?'stanza':tab)?'page':'false'))}
-  $('main').scrollTop=cambia?0:alto;if(tab=='edit'&&sez=='quest')filtra();
-  if(vista=='crea')conta();
-  vesti();dipingi();{const o=$('#orig');if(o){const d=delle(apri),q=d[quale]||d[0];if(q){const u=URL.createObjectURL(q.g||q.b);o.onload=()=>URL.revokeObjectURL(u);o.src=u}}}
+  const h0=g0?T[tab](f):V[vista](),h=(g0?tab!='quest':vista!='casa')?foglia(h0,g0&&tab=='album'?'album':''):h0,uguale=!cambia&&h==foglioOra&&g0&&/^(quest|album|mis|class)$/.test(tab);foglioOra=h;
+  if(!uguale){
+    // che movimento serve
+    const moto=MOTO()&&era&&m.firstChild,tipo=!moto?'':!cambia?(tab=='class'&&g0?'righe':corre()?'':'sfuma'):g0&&era.g&&era.s!='album'&&dove.s=='quest'&&era.l==10?'arriva':
+      dove.apri!=null&&era.g&&!timbra&&m.querySelector(`.bollo[data-b="${dove.apri}"]`)?'apre':era.apri!=null&&dove.s=='album'&&dove.apri==null?'chiude':era.l!=dove.l?'scorre':'sale';
+    const nomi=tipo=='righe'&&righe(),img=tipo=='apre'?m.querySelector(`.bollo[data-b="${dove.apri}"]`):tipo=='chiude'?m.querySelector('.grandeB .bollo'):null,da=img&&posto2(img),x0=corre()?spostato(m):0;
+    if(tipo&&tipo!='righe'&&corsa){corsa.cancel();corsa=null}
+    const g=tipo&&tipo!='righe'?fantasma(era.s):null;
+    document.body.classList.toggle('gioco',g0);
+    m.innerHTML=h;
+    if(cambia){if(era&&era.s=='album'&&era.apri==null&&dove.apri!=null)altoAlbum=alto;else if(!(era&&era.apri!=null&&dove.s=='album'))altoAlbum=0}
+    if(g0){$('#nome').textContent=st.n[io];
+      document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(tab=='edit'?'stanza':tab)?'page':'false'))}
+    if(tab=='edit'&&sez=='quest')filtra();
+    if(vista=='crea')conta();
+    vesti();scambio=cambia;barra(f);scambio=false;
+    m.scrollTop=!cambia?alto:dove.s=='album'&&dove.apri==null?altoAlbum:0;
+    if(tipo=='scorre'){scorri(g,dove.l>era.l?1:-1,x0);const t=m.querySelector('.timbra');if(t)t.style.animationDelay='.34s'}
+    else if(g){svanisci(g,tipo=='sfuma'?220:tipo=='arriva'?260:170);if(tipo=='apre'||tipo=='chiude')emerge()}
+    if(tipo=='righe')riordina(nomi);
+    if(tipo=='sale'){sale();entra(m.querySelector('.anno'),{scale:.5,opacity:0},760,MOLLA)}
+    if(tipo=='arriva')arriva();
+    if(img&&img.src){const v=m.querySelector(dove.apri!=null?'.grandeB .bollo':`.bollo[data-b="${era.apri}"]`);if(v)vola(img,da,v)}
+    if(tipo=='sfuma'&&passo)for(const e of m.querySelectorAll('.grandeB .bollo,.orig'))entra(e,{translate:passo*46+'px 0',opacity:0},400);
+    if(tipo=='sfuma'&&segreto&&!era.segreto)entra(m.querySelector('.ruolo strong'),{translate:'0 80px',rotate:'4deg',opacity:0},560,MOLLA);
+    if(moto&&g0&&!era.g){entra($('nav'),{translate:'0 100%'},520,SCORRE);entra($('header'),{translate:'0 -100%'},520,SCORRE)}
+  }
+  passo=0;if(g0)segnaPunti();
+  dipingi();{const o=$('#orig');if(o){const d=delle(apri),q=d[quale]||d[0];if(q&&o.dataset.k!=q.n+'-'+q.t){o.dataset.k=q.n+'-'+q.t;const u=URL.createObjectURL(q.g||q.b);o.onload=()=>URL.revokeObjectURL(u);o.src=u}}}
+  if(g0)prepara();
   batti(f);
 }
 let vistaQ=-1;
 function barra(f){ // sotto il nome, quando c'è una quest e sei in un'altra scheda
   const b=$('#barra'),t=ora(),q=f&&f.fase=='quest';if(q&&tab=='quest')vistaQ=f.z.i;
-  const su=vista=='gioco'&&tab!='quest'&&f&&(q||f.fase=='conto'||f.fase=='auguri');b.hidden=!su;$('nav button').classList.toggle('accesa',!!su&&q&&vistaQ!=f.z.i);if(!su)return;
+  const su=vista=='gioco'&&tab!='quest'&&f&&(q||f.fase=='conto'||f.fase=='auguri');mostraBarra(!!su,scambio);$('nav button').classList.toggle('accesa',!!su&&q&&vistaQ!=f.z.i);if(!su)return;
   const nuova=q&&vistaQ!=f.z.i;b.classList.toggle('nuova',!q||nuova);
   const a=q?(nuova?'Nuova quest: ':'Quest in corso: ')+f.z.q.t:f.fase=='conto'?'Manca poco a mezzanotte':'È il 2027!',c=q?mmss(f.z.end-t):f.fase=='conto'?String(Math.ceil((f.fino-t)/1000)):'Apri';
   if($('#barraT').textContent!=a)$('#barraT').textContent=a;$('#barraO').textContent=c;
@@ -212,7 +238,7 @@ function batti(f){
   if(f.fase=='quest'){
     if(suonata!=f.z.i){suonata=f.z.i;if(tab=='quest'){segreto=false;avvisoF=''}if(t-f.z.t<20000){sirena();leggi(f.z)}barra(f);if(tab=='quest')disegna(true);return}
     if(tab=='quest'){if(e)e.textContent=mmss(f.z.end-t);const a=$('#avanzo');if(a)a.style.width=Math.max(0,(f.z.end-t)/(f.z.end-f.z.t)*100)+'%'}
-  }else if(e&&f.fino){const d=f.fino-t;e.textContent=f.fase=='conto'?Math.ceil(d/1000):d>864e5?'Mancano '+Math.ceil(d/864e5)+' giorni.':d>36e5?`Mancano ${Math.floor(d/36e5)} ore e ${Math.floor(d%36e5/6e4)} minuti.`:`Mancano ${mmss(d)}.`;
+  }else if(e&&f.fino){const d=f.fino-t,c=e.textContent;e.textContent=f.fase=='conto'?Math.ceil(d/1000):d>864e5?'Mancano '+Math.ceil(d/864e5)+' giorni.':d>36e5?`Mancano ${Math.floor(d/36e5)} ore e ${Math.floor(d%36e5/6e4)} minuti.`:`Mancano ${mmss(d)}.`;if(f.fase=='conto'&&c&&c!=e.textContent&&MOTO())e.animate([{scale:1.1,opacity:.55},{scale:1,opacity:1}],{duration:420,easing:POSA});
     if(f.fase=='conto'){const s=Math.ceil(d/1000);if(s<=10&&s!=batti.s){batti.s=s;sirena(true)}}}
   if(e2)e2.textContent=mmss(S.pausa-t);
 }
@@ -231,7 +257,7 @@ function riceviStanza(d){ // arriva una modifica da chi organizza
 }
 let tmF,tmRF;
 function ripassaFoto(){linee.forEach(l=>{if(l.ok)Object.keys(foto).forEach(i=>{if(foto[i][io]&&!l.visti.has('foto-'+i+'-'+io))mandaFoto(+i,io)})})} // rimanda le mie foto che il server ha perso
-function rivediFoto(){clearTimeout(tmRF);tmRF=setTimeout(()=>{if(vista=='gioco'&&(tab=='album'||tab=='quest'||tab=='class')&&!scrive()){$('#punti').textContent=punti()+(punti()==1?' punto':' punti');disegna(tab=='class')}},250)}
+function rivediFoto(){clearTimeout(tmRF);tmRF=setTimeout(()=>{if(vista=='gioco'&&(tab=='album'||tab=='quest'||tab=='class')&&!scrive()){segnaPunti();prepara();disegna(tab=='class')}},250)}
 function apriStanza(o){
   const salvata=decodifica(mem.get('stanza'));if(salvata&&salvata.id==o.id&&(salvata.v||0)>(o.v||0))o=salvata;
   tab='quest';apri=null;avvisoF='';finale=null;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});sez='persone';form=null;detto='';st=o;prog=programma(st);caricaFoto();suonata=-1;scarto=0;pari={};linee.forEach(l=>l.chiudi());linee=[];if(!st.t)mem.set('stanza',codifica(st));
@@ -261,7 +287,7 @@ const A={
  vai(d){avviso='';vista=d.v;disegna(true)},
  crea(){bozza();const n=leggiNomi(),s=+new Date($('#inizio').value),e=+new Date($('#fine').value),dopp=n.find((x,i)=>n.findIndex(y=>y.toLowerCase()==x.toLowerCase())!=i);
   avviso=n.length<4?'Servono almeno quattro nomi.':n.length>60?'Al massimo sessanta nomi.':dopp?`“${dopp}” compare due volte: aggiungi un’iniziale.`:!(s<e)?'La fine deve venire dopo l’inizio.':e-s>864e5?'La serata può durare al massimo 24 ore.':'';
-  if(avviso){$('.errore').textContent=avviso;$('.errore').scrollIntoView({block:'center'});return}
+  if(avviso){$('.errore').textContent=avviso;$('.errore').scrollIntoView({block:'center',behavior:MOTO()?'smooth':'auto'});return}
   apriStanza({id:nuovoId(),x:nuovaChiave(),n,s,e,r:$('#ritmo').value,t:0});mem.set('org.'+st.id,1);vista='manda';disegna(true)},
  entra(){const o=decodifica($('#codice').value);if(!o){$('.errore').textContent='Invito non valido: copialo di nuovo per intero.';return}apriStanza(o);vista='chi';disegna(true)},
  rientra(){const o=decodifica(mem.get('stanza'));if(!o){mem.del('stanza');return disegna(true)}apriStanza(o);const v=mem.get('io.'+st.id);if(v&&v.io>=0)gioca(v.io);else{vista='chi';disegna(true)}},
@@ -271,8 +297,8 @@ const A={
  esci(){avviso='';clearTimeout(tmC);linee.forEach(l=>l.chiudi());linee=[];st=null;io=-1;S=null;mem.del('stanza');if(location.hash)history.replaceState(null,'',location.pathname+location.search);vista='casa';disegna(true)},
  tab(d){tab=d.t;segreto=false;apri=null;avvisoF='';disegna(true)},
  scatta(d){scattoI=+d.i;$('#scatto').value='';$('#scatto').click()},
- apri(d){apri=d.i==null?null:+d.i;quale=0;avvisoF='';tab='album';disegna(true);$('main').scrollTop=0},
- quale(d){const n=delle(apri).length;quale=(quale+ +d.d+n)%n;disegna(true)},
+ apri(d){apri=d.i==null?null:+d.i;quale=0;avvisoF='';tab='album';disegna(true)},
+ quale(d){const n=delle(apri).length;quale=(quale+ +d.d+n)%n;passo=+d.d;disegna(true)},
  async togliF(d){const n=+d.n,i=apri;await tieni(i,n,{t:Date.now(),x:1});mandaFoto(i,n);quale=0;if(n==io)salva('');disegna(true)},
  async salvaF(d){const o=foto[apri][d.n];if(!await consegna([o.g||o.b],'botti-'+numero(st,prog[apri].ref))){avvisoF='Qui il salvataggio è bloccato: tieni premuto sulla foto a colori per salvarla.';disegna(true)}},
  async salvaMie(d,b){const L=Object.keys(foto).filter(mia).map(i=>foto[i][io].g||foto[i][io].b);if(!await consegna(L,'botti')){avvisoF='Qui il salvataggio è bloccato: apri le foto una per una e tienile premute.';disegna(true)}},

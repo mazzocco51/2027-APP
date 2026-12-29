@@ -16,7 +16,7 @@ async def main():
       await (await fc.value).set_files(f);await g.wait_for_selector('.grandeB',timeout=15000);await g.wait_for_timeout(500);await su(g)
     h=await tel(U,T(2026,12,31,20,50));await h.wait_for_timeout(900);await h.screenshot(path=OUT+'/a_casa.png');print('la prima schermata scorre:',await h.evaluate("(m=>{m.scrollTop=9999;const y=m.scrollTop;m.scrollTop=0;return y>0||m.scrollHeight<=innerHeight})(document.querySelector('main'))"))
     await h.click('text=Crea la stanza');await h.fill('#nomi','Marco\nGiulia\nAle\nSara\nPippo\nMarta');await h.click('text=Crea e ottieni');inv=await h.input_value('#inv');await h.click('text=Avanti');await h.click('button:text-is("Marco")')
-    g=await tel(inv,T(2026,12,31,20,50));await g.locator('.nomi button',has_text='Giulia').click();await su(h,g);await h.screenshot(path=OUT+'/a_prima.png')
+    g=await tel(inv,T(2026,12,31,20,50));await g.locator('main .nomi button',has_text='Giulia').click();await su(h,g);await h.screenshot(path=OUT+'/a_prima.png')
     prog=await h.evaluate("document.body.dataset.s");x=T(2026,12,31,21,4,2);k=0;primo=True;fatte=0
     while fatte<6:
       for q in (h,g): await q.clock.set_fixed_time(x);await q.clock.run_for(600)
@@ -37,7 +37,7 @@ async def main():
     for q in (h,g): await q.click('nav >> text=Album')
     await su(h,g);await h.wait_for_timeout(1500);await h.screenshot(path=OUT+'/a_album.png')
     print('album Marco:',await h.inner_text('main h2'),'| album Giulia:',await g.inner_text('main h2'),'| punti',await h.inner_text('#punti'),await g.inner_text('#punti'))
-    n=await tel(inv,x);await n.wait_for_timeout(800);await su(n);await n.locator('.nomi button',has_text='Sara').click();await n.click('nav >> text=Album');await su(n);print('arrivata tardi vede:',await n.inner_text('main h2'))
+    n=await tel(inv,x);await n.wait_for_timeout(800);await su(n);await n.locator('main .nomi button',has_text='Sara').click();await n.click('nav >> text=Album');await su(n);print('arrivata tardi vede:',await n.inner_text('main h2'))
     # chi guarda l'album ci resta quando esce una quest nuova, e non torna in cima
     await h.evaluate("document.querySelector('main').scrollTop=260")
     y=x
@@ -46,15 +46,15 @@ async def main():
     print('quest nuova mentre guardo l’album:',await h.evaluate("[document.body.dataset.s,document.querySelector('main').scrollTop]"),'|',await h.inner_text('#barraT'));await h.screenshot(path=OUT+'/a_barra.png')
     await h.click('#barra');print('toccando la barra:',await h.evaluate("document.body.dataset.s"),await h.inner_text('article h2'));await h.click('nav >> text=Album');await h.clock.run_for(600);print('poi:',await h.inner_text('#barraT'))
     print('foto doppie:',await h.locator('.quante').count())
-    await h.locator('.slot:has(.quante)').first.click();await h.wait_for_timeout(500);await h.screenshot(path=OUT+'/a_dettaglio.png');print(await h.inner_text('main p.nota >> nth=0'))
+    await h.locator('main .slot:has(.quante)').first.click();await h.wait_for_timeout(500);await h.screenshot(path=OUT+'/a_dettaglio.png');print(await h.inner_text('main p.nota >> nth=0'))
     await h.click('text=Torna all’album');await h.click('text=Genera l’album finale');await h.wait_for_selector('text=Scarica il PDF',timeout=60000);print(await h.locator('main .pila button').all_inner_texts())
     for q,e in (('Scarica il PDF','pdf'),('Scarica l’immagine','png')):
       async with h.expect_download() as d: await h.click('text='+q)
       print((await d.value).suggested_filename);await (await d.value).save_as(OUT+'/finale.'+e)
     # togliere una foto la toglie a tutti
-    await g.locator('.slot:has(.bollo)').first.click();await g.click('text=Togli dall’album');await su(g,h,n);await g.click('nav >> text=Album');await n.click('nav >> text=Album');await su(n,g);print('dopo la rimozione:',await g.inner_text('#punti'),'|',await n.inner_text('main h2'),'doppie viste da Sara',await n.locator('.quante').count())
+    await g.locator('main .slot:has(.bollo)').first.click();await g.click('text=Togli dall’album');await su(g,h,n);await g.click('nav >> text=Album');await n.click('nav >> text=Album');await su(n,g);print('dopo la rimozione:',await g.inner_text('#punti'),'|',await n.inner_text('main h2'),'doppie viste da Sara',await n.locator('.quante').count())
     a=await g.inner_text('#punti');await g.reload();await g.wait_for_timeout(700);await su(g);print('ricarica',a,'->',await g.inner_text('#punti'))
-    z=await tel(inv,x);await z.wait_for_timeout(800);await su(z);await z.locator('.nomi button',has_text='Giulia').click();await su(z);print('telefono nuovo di Giulia:',await z.inner_text('#punti'))
+    z=await tel(inv,x);await z.wait_for_timeout(800);await su(z);await z.locator('main .nomi button',has_text='Giulia').click();await su(z);print('telefono nuovo di Giulia:',await z.inner_text('#punti'))
     # inviti diversi non leggono i dati
     print('errori JS',errs);await b.close()
 asyncio.run(main())
